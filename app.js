@@ -713,6 +713,8 @@ try { pos = JSON.parse(localStorage.getItem("ubahn-pieces") || "{}"); } catch { 
 const savePos = () => { try { localStorage.setItem("ubahn-pieces", JSON.stringify(pos)); } catch { } };
 const applyPos = (n, key) => { const p = pos[key] || [0, 0]; n.style.setProperty("--dx", p[0] + "px"); n.style.setProperty("--dy", p[1] + "px"); };
 function draggable(n, key) {
+  // phones: nothing is draggable, so touches always scroll the page
+  if (matchMedia("(max-width: 700px)").matches) return;
   n.dataset.key = key; applyPos(n, key);
   n.addEventListener("pointerdown", e => {
     if (e.button) return;

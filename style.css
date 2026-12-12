@@ -407,7 +407,7 @@ html{scroll-snap-type:y mandatory}
   .polas .pola .cap{font-size:clamp(13px,1.2vw,19px)}
   .polas .pola .meta{font-size:clamp(11px,.95vw,15px)}
 }
-@media(max-width:899px),(max-height:559px){html{scroll-snap-type:y proximity}}
+
 @media(min-width:900px) and (min-height:560px){.stations h2{font-size:clamp(52px,5vw,84px)}}
 
 /* ===== phone tidy-up ===== */
@@ -448,3 +448,13 @@ html{scroll-snap-type:y mandatory}
   .polas .pola .meta{font-size:12px}
 }
 @media(max-width:700px){.polas .trinket{width:28px}}
+
+/* ===== phone round 2 ===== */
+@media(max-width:700px){
+  html{scroll-snap-type:y mandatory}
+  .piece,.polas .pola{touch-action:auto;cursor:default}
+  #monu,.trinket,.pinon,.mapstickers{display:none!important}
+  .board .maptools{bottom:8px;z-index:8}
+  .board .cards{bottom:118px}
+  .stations{min-height:100dvh}
+}

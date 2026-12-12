@@ -660,10 +660,16 @@ function trinkets() {
   for (let i = 0; i < n; i++) {
     const k = list[i], t = document.createElement("div");
     t.className = "trinket t-" + k.replace(/[bc]$/, ""); t.innerHTML = TRINKETS[k]; t.setAttribute("aria-hidden", "true");
-    const phone = matchMedia("(max-width: 700px)").matches;
-    // on a phone keep them in the margins so they never sit on a photo
-    t.style.left = (phone ? (i % 2 ? W - 26 : -14) : rnd(i) * (W - 70)).toFixed(0) + "px";
-    t.style.top = (phone ? (i + .5) / n * (H - 60) : rnd(i + 50) * (H - 60)).toFixed(0) + "px";
+    // only drop a trinket in an empty gap between polaroids, never on top of a photo
+    const boxes = [...box.querySelectorAll(".pola")].filter(p => p.offsetParent).map(p => ({ x: p.offsetLeft - 6, y: p.offsetTop - 6, w: p.offsetWidth + 12, h: p.offsetHeight + 12 }));
+    t.style.visibility = "hidden"; box.append(t);
+    const sz = Math.max(t.offsetWidth, t.offsetHeight) * 1.15; // rotated, so allow for the diagonal
+    const free = (x, y) => !boxes.some(b => x < b.x + b.w && x + sz > b.x && y < b.y + b.h && y + sz > b.y);
+    let spot = null;
+    for (let k = 0; k < 120 && !spot; k++) { const x = rnd(i * 7 + k) * (W - sz), y = rnd(i * 13 + k + 50) * (H - sz); if (free(x, y)) spot = [x, y]; }
+    if (!spot) { t.remove(); continue; }
+    t.style.visibility = "";
+    t.style.left = spot[0].toFixed(0) + "px"; t.style.top = spot[1].toFixed(0) + "px";
     t.style.setProperty("--r", ((rnd(i + 20) - .5) * 120).toFixed(0) + "deg");
     box.append(t); draggable(t, `trinket:${i}`);
   }

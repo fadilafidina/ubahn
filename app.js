@@ -82,8 +82,10 @@ function route(a, b) {
 function dayHops(d) {
   if (legCache[d.id]) return legCache[d.id];
   const st = d.stops.map(norm).filter(s => s.id), hops = [];
-  for (let i = 1; i < st.length; i++) if (st[i].id !== st[i - 1].id)
+  for (let i = 1; i < st.length; i++) {
+    if (st[i].id === st[i - 1].id) { if (st[i].bonus) hops.push({ to: st[i], legs: [] }); continue; } // a bonus walk stays put
     hops.push({ to: st[i], legs: cityData.walk ? [{ line: null, chain: [st[i - 1].id, st[i].id] }] : route(st[i - 1].id, st[i].id) });
+  }
   return legCache[d.id] = { start: st[0], hops };
 }
 const dayLegs = d => dayHops(d).hops.flatMap(h => h.legs);
@@ -384,6 +386,8 @@ function buildRide(d) {
   for (const h of hops) {
     const items = h.legs.flatMap(l => l.chain.slice(1).map(id => ({ id, line: l.line })));
     items.forEach((it, j) => seq.push({ ...it, stop: j === items.length - 1 ? h.to : null }));
+    // a stop at the same place (a bonus walk from the station) still gets its own step
+    if (!items.length) seq.push({ id: seq.at(-1).id, line: seq.at(-1).line, stop: h.to });
   }
   const stops = seq.map((s, i) => s.stop ? i : -1).filter(i => i >= 0);
   const a = xy[seq[0].id], b = xy[(seq[1] || seq[0]).id];
@@ -534,7 +538,7 @@ function renderPad() {
       const nt = s.note ? { note: s.note } : noteFor(s.id), ph = own ? s.photos : again ? [] : photosOf(s.id);
       const fact = s.fact || (!again && factOf(s.id));
       const note = s.note || (!again && nt.note) || (again ? "back again" : "");
-      return `<li class="scard" data-k="${kk}"><button type="button" class="cardx" aria-label="Close this card">✕</button><span class="no">${n}</span><h3 data-open="${esc(s.id)}">${esc(cityData.stations[s.id][0])}</h3><div class="chips">${chips(s.id)}</div>
+      return `<li class="scard" data-k="${kk}"><button type="button" class="cardx" aria-label="Close this card">✕</button><span class="no">${n}</span><h3 data-open="${esc(s.id)}">${esc(s.name || cityData.stations[s.id][0])}</h3>${s.bonus ? `<span class="tag bonus">bonus! a walk from ${esc(cityData.stations[s.id][0])}</span>` : `<div class="chips">${chips(s.id)}</div>`}
         ${note ? `<p class="nt">${esc(note)}</p>` : ""}
         ${fact ? `<aside class="fact"><b>fun fact</b>${esc(fact)}</aside>` : ""}
         ${again && !own ? "" : `<div class="shots${own ? " own" : ""}">${shotsHTML(s.id, ph)}</div>`}</li>`;
@@ -733,7 +737,7 @@ function openLb(list, start, cap, id, own) {
   const info = $("#lbinfo"), n = id ? { ...noteFor(id), ...(own || {}) } : null, fact = own?.fact || (id && factOf(id));
   info.hidden = !id;
   $("#lb").classList.toggle("withinfo", !!id);
-  if (id) info.innerHTML = `<h3>${esc(cityData.stations[id][0])}</h3><div class="chips">${chips(id)}</div>
+  if (id) info.innerHTML = `<h3>${esc(own?.name || cityData.stations[id][0])}</h3>${own?.bonus ? "" : `<div class="chips">${chips(id)}</div>`}
     <p class="when">${daysAt(id).map(d => esc(d.title || "Day " + dayNum(d))).join(", ")}</p>
     ${n.note ? `<p class="nt">${esc(n.note)}</p>` : ""}${fact ? `<div class="lbfact"><b>fun fact</b>${esc(fact)}</div>` : ""}`;
   if (!$("#lb").open) $("#lb").showModal();
@@ -758,7 +762,7 @@ document.addEventListener("click", e => {
     const src = im.getAttribute("src");
     const id = p.dataset.open || p.dataset.id || e.target.closest("#dlg")?.dataset.id;
     const own = p.closest(".shots.own");
-    if (own && id) { const s = DAYS.flatMap(d => d.stops.map(norm)).find(x => x.id === id && x.photos?.includes(src)); if (s) { openLb(s.photos, src, cityData.stations[id][0], id, s); return; } }
+    if (own && id) { const s = DAYS.flatMap(d => d.stops.map(norm)).find(x => x.id === id && x.photos?.includes(src)); if (s) { openLb(s.photos, src, s.name || cityData.stations[id][0], id, s); return; } }
     if (id && cityData.stations[id]) { openLb(photosOf(id), src, cityData.stations[id][0], id); return; }
     const list = [...p.parentElement.querySelectorAll(".ph img")].map(i => i.getAttribute("src"));
     openLb(list.includes(src) ? list : [src], src, p.querySelector(".cap")?.textContent || ""); return;

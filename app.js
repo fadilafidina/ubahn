@@ -514,6 +514,9 @@ function renderPad() {
     <button class="pola" data-u="${i}" style="--r:${(i % 2 ? 3 : -3)}deg"><span class="tape c"></span>
       <div class="ph has"><img src="${esc(u.src)}" alt=""></div>
       <div class="cap">Where was this?</div><div class="meta">${esc(u.guess || "help me remember")}</div></button>`).join("");
+  // on a phone only my favourites are on the table
+  const FAVS = ["heidelberger", "museumsinsel", "rosenthaler", "alex", "wittenberg", "rosalux", "rotesrathaus", "franzneumann"];
+  document.querySelectorAll(".polas .pola").forEach(p => p.classList.toggle("fav", FAVS.includes(p.dataset.id)));
   document.querySelectorAll(".polas .pola").forEach(p => draggable(p, `pola:${city}/${p.dataset.id || "u" + p.dataset.u}`));
   // keep landscape photos landscape: once a photo loads, the polaroid takes its shape and the table is re-laid
   document.querySelectorAll(".polas .ph img").forEach(im => {
@@ -524,7 +527,8 @@ function renderPad() {
 }
 // lay the polaroids out loosely, like they were tipped onto the page
 function scatter() {
-  const box = $("#polas"), ps = [...box.querySelectorAll(".pola")];
+  const box = $("#polas"), phone = matchMedia("(max-width: 700px)").matches;
+  const ps = [...box.querySelectorAll(".pola")].filter(p => !phone || p.classList.contains("fav"));
   if (!ps.length) return;
   const W = box.clientWidth;
   // on a desktop the whole table fits on one screen: shrink the polaroids until it does
@@ -554,7 +558,7 @@ function scatter() {
     });
     return y + 16;
   };
-  let pw = Math.min(180, W * .4), total = lay(pw);
+  let pw = phone ? W * .42 : Math.min(180, W * .4), total = lay(pw);
   if (fit) {
     pw = Math.min(260, W / 4);
     // row count jumps as the size changes, so walk down from big until it fits
@@ -623,7 +627,8 @@ function landing() {
   for (const [k, p] of Object.entries(stuck)) desk.querySelector(`[data-piece="${k}"]`)?.insertAdjacentHTML("beforeend", `<span class="pinon">${PINS[p]}</span>`);
   const loose = [["clip", 19, 12, 30], ["star", 36, 14, -10], ["pinsilver", 62, 10, 0], ["starb", 68, 26, 20], ["key", 15, 54, -30], ["pingold", 91, 24, 0], ["clipb", 90, 56, -20],
     ["starc", 40, 86, 15], ["pin", 70, 88, 8], ["keys", 82, 82, 25], ["pinstar", 33, 60, 0], ["clip", 50, 70, 70], ["pincopper", 12, 90, 0], ["star", 95, 70, 0], ["starb", 4, 18, 0]];
-  loose.forEach(([k, x, y, r], i) => {
+  const phoneLoose = [["star", 44, 7, -10], ["clip", 8, 24, 30], ["pingold", 88, 27, 0], ["starb", 12, 64, 20], ["pinsilver", 90, 62, 0], ["key", 46, 93, -30]];
+  (matchMedia("(max-width: 700px)").matches ? phoneLoose : loose).forEach(([k, x, y, r], i) => {
     const t = document.createElement("div");
     t.className = "trinket t-" + k.replace(/[bc]$/, "").replace(/^pin(gold|silver|star|copper)$/, "pushpin");
     t.innerHTML = TRINKETS[k] || PINS[k]; t.setAttribute("aria-hidden", "true");
@@ -638,11 +643,14 @@ function trinkets() {
   const W = box.clientWidth, H = box.clientHeight;
   const rnd = i => { const x = Math.sin(i * 91.17 + 3.7) * 24634.6345; return x - Math.floor(x); };
   const list = ["star", "key", "starb", "clip", "pin", "starc", "keys", "star", "clipb", "starb", "star", "clip"];
-  const n = Math.min(list.length, Math.max(6, Math.round(W * H / 70000)));
+  const n = matchMedia("(max-width: 700px)").matches ? 4 : Math.min(list.length, Math.max(6, Math.round(W * H / 70000)));
   for (let i = 0; i < n; i++) {
     const k = list[i], t = document.createElement("div");
     t.className = "trinket t-" + k.replace(/[bc]$/, ""); t.innerHTML = TRINKETS[k]; t.setAttribute("aria-hidden", "true");
-    t.style.left = (rnd(i) * (W - 70)).toFixed(0) + "px"; t.style.top = (rnd(i + 50) * (H - 60)).toFixed(0) + "px";
+    const phone = matchMedia("(max-width: 700px)").matches;
+    // on a phone keep them in the margins so they never sit on a photo
+    t.style.left = (phone ? (i % 2 ? W - 26 : -14) : rnd(i) * (W - 70)).toFixed(0) + "px";
+    t.style.top = (phone ? (i + .5) / n * (H - 60) : rnd(i + 50) * (H - 60)).toFixed(0) + "px";
     t.style.setProperty("--r", ((rnd(i + 20) - .5) * 120).toFixed(0) + "deg");
     box.append(t); draggable(t, `trinket:${i}`);
   }

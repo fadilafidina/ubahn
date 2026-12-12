@@ -409,3 +409,42 @@ html{scroll-snap-type:y mandatory}
 }
 @media(max-width:899px),(max-height:559px){html{scroll-snap-type:y proximity}}
 @media(min-width:900px) and (min-height:560px){.stations h2{font-size:clamp(52px,5vw,84px)}}
+
+/* ===== phone tidy-up ===== */
+.tophotos{display:none}
+@media(max-width:700px){
+  /* landing: a few pieces, spread to the corners */
+  .desk{min-height:0}
+  .desk h1{font-size:68px}
+  .kicker{font-size:20px}
+  .desk .sub{font-size:16px;padding:0 28px}
+  .scrollcue{margin-top:22px}
+  .desk .ticket,.desk [data-piece="pola2"],.desk .roundel{display:none}
+  .desk .clock{--x:5%!important;--y:5%!important;width:70px}
+  .desk .train{--x:63%!important;--y:4%!important;width:110px}
+  .desk .sticky{--x:6%!important;--y:74%!important;width:84px;padding:9px}
+  .desk .sticky p{font-size:15px}
+  .desk [data-piece="pola1"]{--x:36%!important;--y:76%!important;width:104px}
+  .desk .crowpiece{--x:72%!important;--y:75%!important;width:74px}
+  .desk .trinket{transform:translate(var(--dx,0px),var(--dy,0px)) rotate(var(--r,0deg)) scale(.8)}
+  .pinon{width:20px;top:-11px}
+
+  /* map: leave a strip at the bottom that scrolls the page instead of the map */
+  .board .mapcol{bottom:52px;height:auto}
+  .board .maptools{bottom:62px}
+  .board .cards{bottom:112px}
+  .board .cards .scard.on{max-height:40dvh}
+  .board .pad{padding:8px 10px}
+  .board .daytabs .day{font-size:15px;padding:6px 12px}
+  .tophotos{display:flex;position:absolute;left:0;right:0;bottom:0;height:52px;align-items:center;justify-content:center;gap:8px;z-index:6;
+    text-decoration:none;color:var(--mute);font:18px var(--hand);background:linear-gradient(transparent,rgba(244,239,228,.95) 40%);border-top:1px dashed rgba(120,100,70,.25)}
+  .tophotos b{font:400 20px var(--serif);animation:cue 2.2s ease-in-out infinite}
+
+  /* photos: just the favourites, two across */
+  .polas .pola:not(.fav){display:none}
+  .stations{padding:56px 18px 70px;gap:18px}
+  .stations h2{font-size:54px}
+  .polas .pola .cap{font-size:16px}
+  .polas .pola .meta{font-size:12px}
+}
+@media(max-width:700px){.polas .trinket{width:28px}}

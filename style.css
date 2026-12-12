@@ -489,3 +489,8 @@ html{scroll-snap-type:y mandatory}
 /* fun fact: plain text across the full width of the card, no little card of its own */
 .scard .fact,.card .fact{background:none;box-shadow:none;transform:none;border:0;padding:0;max-width:none;margin:2px 0 14px}
 .scard .fact b,.card .fact b{margin-bottom:4px}
+/* close button on the station card */
+.scard{position:relative}
+.cardx{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(43,39,35,.25);background:transparent;color:var(--ink);font:400 15px var(--mono);cursor:pointer;display:grid;place-items:center;z-index:3}
+.cardx:hover{background:rgba(43,39,35,.07)}
+.polas .trinket{z-index:40}

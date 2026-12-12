@@ -138,7 +138,7 @@ const MONUMENTS = [
 ];
 function drawMonuments(u) {
   const g = $("#monu"); if (!g) return;
-  g.innerHTML = MONUMENTS.map(m => { const [x, y] = proj(...m.at), k = u * m.s * 1.7; return `<g class="monu" transform="translate(${x} ${y}) scale(${k})" filter="url(#sticker)"><title>${esc(m.name)}</title>${m.svg}</g>`; }).join("");
+  g.innerHTML = MONUMENTS.map(m => { const [x, y] = proj(...m.at), k = u * m.s * 1.05; return `<g class="monu" transform="translate(${x} ${y}) scale(${k})" filter="url(#sticker)"><title>${esc(m.name)}</title>${m.svg}</g>`; }).join("");
 }
 function drawLegs() {
   const g = $("#legs"); if (!g) return; g.innerHTML = "";
@@ -502,10 +502,10 @@ function renderPad() {
     const shown = new Set();
     cardsEl.innerHTML = sel[0].stops.map(norm).map(s => {
       if (s.unknown) return `<li class="scard unk"><span class="tag">a stop I can't name yet</span><h3>${esc(s.label)}</h3></li>`;
-      if (s.pass) { k++; const seen = shown.has(s.id); shown.add(s.id); return `<li class="scard via" data-k="${k}"><span class="tag">rode through</span><h3>${esc(cityData.stations[s.id][0])}</h3>${!seen && factOf(s.id) ? `<aside class="fact"><b>fun fact</b>${esc(factOf(s.id))}</aside>` : ""}</li>`; }
+      if (s.pass) { k++; const seen = shown.has(s.id); shown.add(s.id); return `<li class="scard via" data-k="${k}"><button type="button" class="cardx" aria-label="Close this card">✕</button><span class="tag">rode through</span><h3>${esc(cityData.stations[s.id][0])}</h3>${!seen && factOf(s.id) ? `<aside class="fact"><b>fun fact</b>${esc(factOf(s.id))}</aside>` : ""}</li>`; }
       n++; const kk = k++, again = shown.has(s.id); shown.add(s.id);
       const nt = noteFor(s.id), ph = again ? [] : photosOf(s.id);
-      return `<li class="scard" data-k="${kk}"><span class="no">${n}</span><h3 data-open="${esc(s.id)}">${esc(cityData.stations[s.id][0])}</h3><div class="chips">${chips(s.id)}</div>
+      return `<li class="scard" data-k="${kk}"><button type="button" class="cardx" aria-label="Close this card">✕</button><span class="no">${n}</span><h3 data-open="${esc(s.id)}">${esc(cityData.stations[s.id][0])}</h3><div class="chips">${chips(s.id)}</div>
         ${!again && nt.note ? `<p class="nt">${esc(nt.note)}</p>` : again ? `<p class="nt">back again</p>` : ""}
         ${!again && factOf(s.id) ? `<aside class="fact"><b>fun fact</b>${esc(factOf(s.id))}</aside>` : ""}
         ${again ? "" : `<div class="shots">${shotsHTML(s.id, ph)}</div>`}</li>`;
@@ -661,10 +661,11 @@ function trinkets() {
     const k = list[i], t = document.createElement("div");
     t.className = "trinket t-" + k.replace(/[bc]$/, ""); t.innerHTML = TRINKETS[k]; t.setAttribute("aria-hidden", "true");
     // only drop a trinket in an empty gap between polaroids, never on top of a photo
-    const boxes = [...box.querySelectorAll(".pola")].filter(p => p.offsetParent).map(p => ({ x: p.offsetLeft - 6, y: p.offsetTop - 6, w: p.offsetWidth + 12, h: p.offsetHeight + 12 }));
+    const boxes = [...box.querySelectorAll(".pola")].filter(p => p.offsetParent).map(p => ({ x: p.offsetLeft, y: p.offsetTop, w: p.offsetWidth, h: p.offsetHeight }));
     t.style.visibility = "hidden"; box.append(t);
     const sz = Math.max(t.offsetWidth, t.offsetHeight) * 1.15; // rotated, so allow for the diagonal
-    const free = (x, y) => !boxes.some(b => x < b.x + b.w && x + sz > b.x && y < b.y + b.h && y + sz > b.y);
+    // scattered anywhere, may overlap a polaroid's border, but its middle never lands on the middle of a photo
+    const free = (x, y) => { const cx = x + sz / 2, cy = y + sz / 2; return !boxes.some(b => cx > b.x + b.w * .2 && cx < b.x + b.w * .8 && cy > b.y + b.h * .15 && cy < b.y + b.h * .78); };
     let spot = null;
     for (let k = 0; k < 120 && !spot; k++) { const x = rnd(i * 7 + k) * (W - sz), y = rnd(i * 13 + k + 50) * (H - sz); if (free(x, y)) spot = [x, y]; }
     if (!spot) { t.remove(); continue; }
@@ -712,6 +713,7 @@ $("#lb").addEventListener("keydown", e => { if (e.key === "ArrowLeft") lbStep(-1
   box.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) lbStep(dx < 0 ? 1 : -1); x0 = null; }, { passive: true }); }
 
 document.addEventListener("click", e => {
+  if (e.target.closest(".cardx")) { hideCard(); return; }
   const d = e.target.closest("[data-day]"); if (d) { setDay(d.dataset.day); return; }
   // a click on a photo opens it big
   const im = e.target.closest(".pola")?.querySelector(".ph img");

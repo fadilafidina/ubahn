@@ -172,7 +172,11 @@ window.DAYS = [
     stops: ["tempelhof", "heidelberger", "breitenbach", "dahlemdorf", "wittenberg"] },
   { id: "sun", city: "berlin", title: "Sunday",
     stops: ["koch", { id: "friedrich", pass: true }, "nordbahnhof", "brandenburger", "bundestag", "museumsinsel", "alex", "rosalux",
-            { id: "alex", pass: true }, { id: "bundestag", pass: true }, { id: "alex", pass: true },
+            { id: "alex", pass: true },
+            { id: "bundestag", note: "Back again, and this time I went up the Bundestag!",
+              fact: "The glass dome on top of the Reichstag building is by Norman Foster and opened in 1999. Two spiral ramps wind up inside it, and the mirrored cone in the middle bounces daylight down into the debating chamber below.",
+              photos: ["photos/reichstag-1.jpg", "photos/reichstag-2.jpg", "photos/reichstag-3.jpg", "photos/reichstag-4.jpg", "photos/reichstag-5.jpg", "photos/reichstag-6.jpg"] },
+            { id: "alex", pass: true },
             "rosenthaler", "kloster", "maerkisches", "bernauer", { id: "volta", pass: true },
             "franzneumann", "residenz", "paracelsus", "lindauer", "rotesrathaus"] }
 ];

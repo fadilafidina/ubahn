@@ -523,11 +523,15 @@ function renderPad() {
       if (s.unknown) return `<li class="scard unk"><span class="tag">a stop I can't name yet</span><h3>${esc(s.label)}</h3></li>`;
       if (s.pass) { k++; const seen = shown.has(s.id); shown.add(s.id); return `<li class="scard via" data-k="${k}"><button type="button" class="cardx" aria-label="Close this card">✕</button><span class="tag">rode through</span><h3>${esc(cityData.stations[s.id][0])}</h3>${!seen && factOf(s.id) ? `<aside class="fact"><b>fun fact</b>${esc(factOf(s.id))}</aside>` : ""}</li>`; }
       n++; const kk = k++, again = shown.has(s.id); shown.add(s.id);
-      const nt = noteFor(s.id), ph = again ? [] : photosOf(s.id);
+      // a stop can carry its own note, fact and photos (say, a second visit that went somewhere new)
+      const own = !!s.photos?.length;
+      const nt = s.note ? { note: s.note } : noteFor(s.id), ph = own ? s.photos : again ? [] : photosOf(s.id);
+      const fact = s.fact || (!again && factOf(s.id));
+      const note = s.note || (!again && nt.note) || (again ? "back again" : "");
       return `<li class="scard" data-k="${kk}"><button type="button" class="cardx" aria-label="Close this card">✕</button><span class="no">${n}</span><h3 data-open="${esc(s.id)}">${esc(cityData.stations[s.id][0])}</h3><div class="chips">${chips(s.id)}</div>
-        ${!again && nt.note ? `<p class="nt">${esc(nt.note)}</p>` : again ? `<p class="nt">back again</p>` : ""}
-        ${!again && factOf(s.id) ? `<aside class="fact"><b>fun fact</b>${esc(factOf(s.id))}</aside>` : ""}
-        ${again ? "" : `<div class="shots">${shotsHTML(s.id, ph)}</div>`}</li>`;
+        ${note ? `<p class="nt">${esc(note)}</p>` : ""}
+        ${fact ? `<aside class="fact"><b>fun fact</b>${esc(fact)}</aside>` : ""}
+        ${again && !own ? "" : `<div class="shots${own ? " own" : ""}">${shotsHTML(s.id, ph)}</div>`}</li>`;
     }).join("");
     // the pass-through cards were numbered one too high above; renumber in order
     let j = 0; cardsEl.querySelectorAll(".scard:not(.unk)").forEach(c => { c.dataset.k = j++; });
@@ -740,6 +744,8 @@ document.addEventListener("click", e => {
     const p = e.target.closest(".pola"); if (p._moved > 4) return;
     const src = im.getAttribute("src");
     const id = p.dataset.open || p.dataset.id || e.target.closest("#dlg")?.dataset.id;
+    const own = p.closest(".shots.own");
+    if (own && id) { const s = DAYS.flatMap(d => d.stops.map(norm)).find(x => x.id === id && x.photos?.includes(src)); if (s) { openLb(s.photos, src, cityData.stations[id][0]); return; } }
     if (id && cityData.stations[id]) { openLb(photosOf(id), src, cityData.stations[id][0]); return; }
     const list = [...p.parentElement.querySelectorAll(".ph img")].map(i => i.getAttribute("src"));
     openLb(list.includes(src) ? list : [src], src, p.querySelector(".cap")?.textContent || ""); return;

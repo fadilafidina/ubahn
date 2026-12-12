@@ -185,7 +185,7 @@ window.DAYS = [
 window.NOTES = {
   "berlin/koch": { note: "Easy transit station from Checkpoint Charlie." },
   "berlin/rosenthaler": { note: "Uranium pink tiles, how cool!", photos: ["photos/rosenthaler-1.jpg", "photos/rosenthaler-2.jpg", "photos/rosenthaler-4.jpg"] },
-  "berlin/kloster": { note: "Lots of reverence to the history of transportation in Berlin." },
+  "berlin/kloster": { note: "Lots of reverence to the history of transportation in Berlin.", photos: ["photos/kloster-1.jpg", "photos/kloster-2.jpg", "photos/kloster-3.jpg", "photos/kloster-4.jpg", "photos/kloster-5.jpg", "photos/kloster-6.jpg", "photos/kloster-7.jpg", "photos/kloster-8.jpg"] },
   "berlin/maerkisches": { note: "Absolutely no poles on the platform, the ceiling is just one large dome!", photos: ["photos/maerkisches-1.jpg"] },
   "berlin/bernauer": { note: "No comment, just passed through.", photos: ["photos/bernauer-1.jpg"] },
   "berlin/volta": { note: "Passed by." },
@@ -193,7 +193,7 @@ window.NOTES = {
   "berlin/residenz": { note: "Cream tiles and beautiful, intricate illustrations.", photos: ["photos/residenz-1.jpg", "photos/residenz-2.jpg"] },
   "berlin/paracelsus": { note: "Crazy box lights, vectors everywhere.", photos: ["photos/paracelsus-1.jpg"] },
   "berlin/lindauer": { note: "Roses on the walls, lamps hanging from the ceiling. What a masterpiece." },
-  "berlin/rotesrathaus": { note: "The pillars smooth out into the ceiling seamlessly.", photos: ["photos/rotesrathaus-1.jpg", "photos/rotesrathaus-2.jpg"] },
+  "berlin/rotesrathaus": { note: "The pillars smooth out into the ceiling seamlessly.", photos: ["photos/rotesrathaus-1.jpg", "photos/rotesrathaus-2.jpg", "photos/rotesrathaus-3.jpg", "photos/rotesrathaus-4.jpg"] },
   "berlin/heidelberger": { note: "Like an underground palace, ethereal and magical, the glow of the lamps bouncing off the floors.", photos: ["photos/heidelberger-1.jpg", "photos/heidelberger-2.jpg"] },
   "berlin/breitenbach": { photos: ["photos/breitenbach-1.jpg", "photos/breitenbach-2.jpg"] },
   "berlin/wittenberg": { note: "The antique interior was so unique, with large murals!", photos: ["photos/wittenberg-1.jpg", "photos/wittenberg-2.jpg", "photos/wittenberg-3.jpg"] },

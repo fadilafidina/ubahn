@@ -526,21 +526,46 @@ function renderPad() {
 function scatter() {
   const box = $("#polas"), ps = [...box.querySelectorAll(".pola")];
   if (!ps.length) return;
-  const W = box.clientWidth, pw = Math.min(180, W * .4);
+  const W = box.clientWidth;
+  // on a desktop the whole table fits on one screen: shrink the polaroids until it does
+  const fit = matchMedia("(min-width: 900px) and (min-height: 560px)").matches;
+  const H = fit ? box.parentElement.clientHeight - parseFloat(getComputedStyle(box.parentElement).paddingTop) - parseFloat(getComputedStyle(box.parentElement).paddingBottom) : Infinity;
   const rnd = i => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
-  let x = 0, y = 10, rowH = 0, row = 0;
-  ps.forEach((p, i) => {
-    const w = p.classList.contains("land") ? pw * 1.45 : pw;
-    if (x > 0 && x + w > W) { x = 0; y += rowH * .97; rowH = 0; row++; }
-    const px = Math.max(0, Math.min(W - w, x + (row % 2 ? 22 : 0) + (rnd(i) - .5) * 18));
-    const py = y + (rnd(i + 99) - .5) * 34;
-    p.style.width = w + "px"; p.style.left = px + "px"; p.style.top = Math.max(0, py) + "px";
-    p.style.setProperty("--r", ((rnd(i + 7) - .5) * 14).toFixed(1) + "deg");
-    p.style.zIndex = 1 + Math.floor(rnd(i + 3) * ps.length);
-    rowH = Math.max(rowH, p.offsetHeight || w * 1.45);
-    x += w * .92 + 6;
-  });
-  box.style.height = y + rowH + 50 + "px";
+  // split the polaroids into evenly filled rows, centre each row, then jiggle them a little
+  const lay = pw => {
+    const wid = p => p.classList.contains("land") ? pw * 1.45 : pw, step = w => w * .9 + 4;
+    let R = 1, x = 0;
+    ps.forEach(p => { const w = wid(p); if (x > 0 && x + w > W) { R++; x = 0; } x += step(w); });
+    const per = Math.ceil(ps.length / R), rows = [];
+    ps.forEach((p, i) => { const r = rows[rows.length - 1]; if (!r || r.length >= per) rows.push([p]); else r.push(p); });
+    let y = 10;
+    rows.forEach((r, ri) => {
+      const rw = r.reduce((a, p) => a + step(wid(p)), 0) - 4 - .1 * wid(r[r.length - 1]);
+      let x = Math.max(0, (W - rw) / 2), rowH = 0;
+      r.forEach(p => {
+        const i = ps.indexOf(p), w = wid(p);
+        const px = Math.max(0, Math.min(W - w, x + (rnd(i) - .5) * pw * .1));
+        p.style.width = w + "px"; p.style.left = px + "px"; p.style.top = Math.max(0, y + (rnd(i + 99) - .5) * pw * .15) + "px";
+        p.style.setProperty("--r", ((rnd(i + 7) - .5) * 14).toFixed(1) + "deg");
+        p.style.zIndex = 1 + Math.floor(rnd(i + 3) * ps.length);
+        rowH = Math.max(rowH, p.offsetHeight || w * 1.45); x += step(w);
+      });
+      y += rowH * (ri < rows.length - 1 ? (fit ? .84 : .92) : 1);
+    });
+    return y + 16;
+  };
+  let pw = Math.min(180, W * .4), total = lay(pw);
+  if (fit) {
+    pw = Math.min(260, W / 4);
+    // row count jumps as the size changes, so walk down from big until it fits
+    let lo = 60;
+    for (let t = pw; t >= 60; t -= 4) if (lay(t) <= H) { lo = t; break; }
+    total = lay(lo);
+    box.style.height = H + "px";
+    // centre the whole table vertically
+    const off = Math.max(0, (H - total) / 2);
+    if (off) ps.forEach(p => p.style.top = parseFloat(p.style.top) + off + "px");
+  } else box.style.height = total + 34 + "px";
   trinkets();
 }
 // Cute stickers stuck around the edges of the map (draggable, like everything else on the page).
@@ -713,7 +738,7 @@ new MutationObserver(() => document.querySelectorAll(".polas .pola:not(.seen),.s
 document.querySelectorAll(".stations-head,.desk .piece,.hero").forEach(n => seen.observe(n));
 
 $("#tk")?.remove();
-mapStickers(); landing();
+landing();
 
 // ---------- city pages ----------
 // The handwriting font's punctuation looks off, so anything set in it is written without punctuation

@@ -683,8 +683,39 @@ function openCard(id) {
 $("#close").addEventListener("click", () => $("#dlg").close());
 $("#dlg").addEventListener("click", e => { if (e.target === $("#dlg")) $("#dlg").close(); });
 
+// lightbox: click any photo to see it big, arrows to flip through that station's photos
+const lb = { list: [], i: 0, cap: "" };
+function showLb() {
+  const src = lb.list[lb.i]; $("#lbimg").src = src;
+  $("#lbcap").textContent = lb.cap + (lb.list.length > 1 ? `  ${lb.i + 1} / ${lb.list.length}` : "");
+  $("#lb").classList.toggle("single", lb.list.length < 2);
+}
+function openLb(list, start, cap) {
+  lb.list = list; lb.i = Math.max(0, list.indexOf(start)); lb.cap = cap || ""; showLb();
+  if (!$("#lb").open) $("#lb").showModal();
+}
+const lbStep = k => { if (lb.list.length < 2) return; lb.i = (lb.i + k + lb.list.length) % lb.list.length; showLb(); };
+$("#lbprev").addEventListener("click", e => { e.stopPropagation(); lbStep(-1); });
+$("#lbnext").addEventListener("click", e => { e.stopPropagation(); lbStep(1); });
+$("#lbclose").addEventListener("click", () => $("#lb").close());
+$("#lb").addEventListener("click", e => { if (e.target.id !== "lbimg") $("#lb").close(); });
+$("#lb").addEventListener("keydown", e => { if (e.key === "ArrowLeft") lbStep(-1); if (e.key === "ArrowRight") lbStep(1); });
+{ let x0 = null; const box = $("#lb");
+  box.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) lbStep(dx < 0 ? 1 : -1); x0 = null; }, { passive: true }); }
+
 document.addEventListener("click", e => {
   const d = e.target.closest("[data-day]"); if (d) { setDay(d.dataset.day); return; }
+  // a click on a photo opens it big
+  const im = e.target.closest(".pola")?.querySelector(".ph img");
+  if (im && !e.target.closest(".desk")) {
+    const p = e.target.closest(".pola"); if (p._moved > 4) return;
+    const src = im.getAttribute("src");
+    const id = p.dataset.open || p.dataset.id || e.target.closest("#dlg")?.dataset.id;
+    if (id && cityData.stations[id]) { openLb(photosOf(id), src, cityData.stations[id][0]); return; }
+    const list = [...p.parentElement.querySelectorAll(".ph img")].map(i => i.getAttribute("src"));
+    openLb(list.includes(src) ? list : [src], src, p.querySelector(".cap")?.textContent || ""); return;
+  }
   const o = e.target.closest("[data-open]"); if (o) { openCard(o.dataset.open); return; }
   const s = e.target.closest(".polas .pola"); if (!s || s._moved > 4) return;
   if (s.dataset.u) { const u = window.UNSORTED[+s.dataset.u]; $("#cardbody").innerHTML = `<p class="note">Where was this?</p><p class="when">${esc(u.guess || "Not matched to a station yet.")}</p><div class="pola" style="--r:-1deg"><div class="ph has" style="aspect-ratio:auto"><img src="${esc(u.src)}" alt=""></div></div>`; $("#dlg").showModal(); return; }

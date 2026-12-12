@@ -302,3 +302,20 @@ h1,.scard h3,.stations h2{font-weight:500}
 #map .halo{transform-box:fill-box;transform-origin:center;animation:halo 2.4s ease-in-out infinite}
 @keyframes halo{50%{transform:scale(1.25);opacity:.1}}
 @media(prefers-reduced-motion:reduce){#map .halo{animation:none}}
+
+/* the card waits for the bird: hidden while riding, fades in beside it once it stops */
+.board .cards{transition:opacity .4s ease,transform .4s ease;width:min(480px,44vw)}
+.board .cards.away{opacity:0;transform:translateY(10px) scale(.98);pointer-events:none}
+.board .cards .scard .shots .pola{width:min(200px,47%)}
+.board .cards .scard .shots .pola:only-child{width:min(280px,80%)}
+@media(max-width:700px){.board .cards{width:calc(100% - 32px)}}
+#map text.num{font-family:var(--serif);font-weight:600}
+/* stickers on the map */
+.mapstickers{position:absolute;inset:0;pointer-events:none;z-index:4}
+.msticker{position:absolute;width:46px;pointer-events:auto;cursor:grab;touch-action:none;transform:translate(-50%,-50%) translate(var(--dx,0px),var(--dy,0px)) rotate(var(--r,0deg));filter:drop-shadow(1px 2px 2px rgba(90,64,32,.3))}
+.msticker svg{display:block;width:100%;height:auto}
+.msticker.s-tower{width:34px}.msticker.s-cloud{width:96px}.msticker.s-pretzel{width:60px}.msticker.s-flower{width:50px}.msticker.s-sparkle{width:34px}
+@media(max-width:700px){.msticker{width:34px}.msticker.s-cloud{width:70px}.msticker.s-tower{width:24px}.msticker.s-pretzel{width:44px}}
+#walker image{transform-box:fill-box;transform-origin:50% 100%;animation:perch 2.6s ease-in-out infinite}
+@keyframes perch{50%{transform:scale(1.03,.97)}}
+@media(prefers-reduced-motion:reduce){#walker image{animation:none}}

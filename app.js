@@ -127,14 +127,33 @@ function drawLegs() {
     const key = (l.line || "walk") + ":" + [...l.chain].sort().join(",");
     if (seen.has(key + active)) continue; seen.add(key + active);
     const L = l.line && lineOf(l.line);
-    const p = curve(l.chain.map(id => xy[id]), {
-      stroke: L ? L.c : ink(), strokeWidth: L ? (L.s ? 3 : 4.5) : 2.2, roughness: 1, bowing: .8,
-      strokeLineDash: L ? undefined : [3, 8], seed: key.length * 7 + 1
-    });
-    p.querySelectorAll("path").forEach(q => { q.style.vectorEffect = "non-scaling-stroke"; q.setAttribute("stroke-linecap", "round"); });
+    const p = tapeLine(l.chain.map(id => xy[id]), L);
     if (!active) p.setAttribute("class", "dim");
     g.appendChild(p);
   }
+}
+// Lines look like strips of pastel washi tape: a soft pastel band with a darker hairline edge
+// and little white stitches down the middle. Walking bits stay a dotted pencil line.
+const pastel = (hex, k = .45) => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v + (255 - v) * k)); return `rgb(${c})`; };
+function smoothPath(pts) {
+  if (pts.length < 3) return "M" + pts.map(q => q.join(",")).join("L");
+  let d = `M${pts[0]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += `C${c1} ${c2} ${p2}`;
+  }
+  return d;
+}
+function tapeLine(pts, L) {
+  const g = el("g"), d = smoothPath(pts);
+  const mk = (stroke, w, extra = {}) => { const p = el("path", { d, fill: "none", stroke, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round", ...extra }); p.style.vectorEffect = "non-scaling-stroke"; g.appendChild(p); };
+  if (!L) { mk(ink(), 2.2, { "stroke-dasharray": "2 7", opacity: .7 }); return g; }
+  const w = L.s ? 9 : 12;
+  mk(pastel(L.c, .15), w + 2.5, { opacity: .55 });
+  mk(pastel(L.c, .5), w);
+  mk("#fff", 1.6, { "stroke-dasharray": "5 6", opacity: .8 });
+  return g;
 }
 function fitTo(list, padFrac = .16) {
   const p = list.map(id => xy[id]), xs = p.map(q => q[0]), ys = p.map(q => q[1]);
@@ -165,24 +184,23 @@ function render() {
     const col = linesOf(id)[0]?.c || INK;
     if (v) {
       g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", name); g.dataset.id = id;
-      // a little round sticker: white rim, the line's colour inside, a soft shadow and a shine
-      if (id === hereId) g.appendChild(el("circle", { class: "halo", cx: x, cy: y, r: 23 * u, fill: col, opacity: .22 }));
+      // a round sticker: white rim, pastel fill in the line's colour, a soft shadow, a big readable number
+      if (id === hereId) g.appendChild(el("circle", { class: "halo", cx: x, cy: y, r: 27 * u, fill: pastel(col, .35), opacity: .5 }));
       const st = el("g", { class: "ring", filter: "url(#stk)" });
-      st.append(el("circle", { cx: x, cy: y, r: 16 * u, fill: "#fffdf8" }), el("circle", { cx: x, cy: y, r: 12.5 * u, fill: col }),
-        el("ellipse", { cx: x - 4.5 * u, cy: y - 5.5 * u, rx: 4.5 * u, ry: 2.4 * u, fill: "#fff", opacity: .4, transform: `rotate(-30 ${x - 4.5 * u} ${y - 5.5 * u})` }));
+      st.append(el("circle", { cx: x, cy: y, r: 18 * u, fill: "#fffdf8" }), el("circle", { cx: x, cy: y, r: 14.5 * u, fill: pastel(col, .35) }));
       g.appendChild(st);
       if (order[id]) {
-        const t = el("text", { class: "num", x, y: y + 5.6 * u, "text-anchor": "middle", "font-size": 17 * u, "stroke-width": 0 });
-        t.style.fill = col === "#e8c300" ? "#1d1c1a" : "#fff"; t.textContent = order[id]; g.appendChild(t);
+        const t = el("text", { class: "num", x, y: y + 7.2 * u, "text-anchor": "middle", "font-size": 21 * u, "stroke-width": 0 });
+        t.style.fill = "#2b2723"; t.textContent = order[id]; g.appendChild(t);
       }
     } else {
       // stations you only rolled through: a tiny pearl on the line
-      g.appendChild(el("circle", { cx: x, cy: y, r: 3.6 * u, fill: "#fffdf8", stroke: col, "stroke-width": 1.6 * u }));
+      g.appendChild(el("circle", { cx: x, cy: y, r: 4 * u, fill: "#fffdf8", stroke: pastel(col, .2), "stroke-width": 1.8 * u }));
     }
-    if (v) labels.push({ g, x, y, name, v, fs: (v ? 19 : 14) * u, off: (v ? 20 : 7) * u, pri: (id === hereId ? -1 : 0) + (today.has(id) ? 0 : 2) + (v ? 0 : 4) });
+    if (v) labels.push({ g, x, y, name, v, fs: (v ? 19 : 14) * u, off: (v ? 23 : 7) * u, pri: (id === hereId ? -1 : 0) + (today.has(id) ? 0 : 2) + (v ? 0 : 4) });
     dyn.appendChild(g);
   }
-  const placed = [...routeAll].map(id => { const [x, y] = xy[id], rr = (visited.has(id) ? 17 : 5) * u; return { x0: x - rr, x1: x + rr, y0: y - rr, y1: y + rr }; });
+  const placed = [...routeAll].map(id => { const [x, y] = xy[id], rr = (visited.has(id) ? 19 : 5) * u; return { x0: x - rr, x1: x + rr, y0: y - rr, y1: y + rr }; });
   const hit = r => placed.some(p => r.x0 < p.x1 && r.x1 > p.x0 && r.y0 < p.y1 && r.y1 > p.y0);
   for (const L of labels.sort((a, b) => a.pri - b.pri)) {
     const w = L.name.length * L.fs * .44, h = L.fs * .9, o = L.off;
@@ -263,9 +281,18 @@ function riderSprite() {
 let moving = 0;
 // The station card floats beside the rider (never on top of it), on whichever side has room.
 let cardSide = 1;
-function placeCard() {
+let cardWanted = false;
+function hideCard() { cardWanted = false; $("#cards")?.classList.add("away"); }
+function wantCard() { cardWanted = true; maybeShowCard(); }
+function settled() { const r = camRaf; camRaf = 0; maybeShowCard(); camRaf = r; }
+function maybeShowCard() {
+  if (!cardWanted || camRaf || tween) return;
+  cardWanted = false; placeCard(true); $("#cards")?.classList.remove("away");
+}
+function placeCard(force) {
   const c = $("#cards"), board = $(".board");
   if (!c || !board) return;
+  if (!force && !c.classList.contains("overview")) return;
   if (c.classList.contains("overview") || !ride || !vb) { c.style.left = c.style.top = ""; return; }
   const B = board.getBoundingClientRect(), R = svg.getBoundingClientRect();
   const sx = R.left - B.left + (ride.pos[0] - vb.x) / vb.w * R.width, sy = R.top - B.top + (ride.pos[1] - vb.y) / vb.h * R.height;
@@ -278,9 +305,8 @@ function placeCard() {
   const y = Math.max(m, Math.min(bottom - ch, sy - ch * .35));
   c.style.left = x.toFixed(1) + "px"; c.style.top = y.toFixed(1) + "px";
 }
-addEventListener("resize", () => placeCard());
+addEventListener("resize", () => placeCard(true));
 function placeWalker() {
-  placeCard();
   const g = $("#walker"); if (!g) return;
   if (!ride) { g.style.display = "none"; return; }
   g.style.display = "";
@@ -290,9 +316,9 @@ function placeWalker() {
     const L = ride.line && lineOf(ride.line);
     g.querySelector(".badge")?.setAttribute("fill", L ? L.c : "#fff");
   } else {
-    const hop = go ? Math.abs(Math.sin(phase)) * 8 : 0, flip = dx > 0 ? -1 : 1; // photo faces left
+    const t = performance.now(), hop = go ? Math.abs(Math.sin(t / 105)) * 9 : 0, flip = dx > 0 ? -1 : 1; // photo faces left
     g.setAttribute("transform", `translate(${ride.pos[0]} ${ride.pos[1]}) scale(${u * 1.3 * flip} ${u * 1.3})`);
-    g.querySelector(".hop")?.setAttribute("transform", `translate(0 ${-hop}) rotate(${go ? Math.sin(phase * 2) * 4 : 0})`);
+    g.querySelector(".hop")?.setAttribute("transform", `translate(0 ${-hop}) rotate(${go ? Math.sin(t / 210) * 9 : 0} 0 -4)`);
   }
 }
 function buildRide(d) {
@@ -368,9 +394,11 @@ function camStep(now) {
   const cw = vb.w, ccx = vb.x + vb.w / 2, ccy = vb.y + vb.h / 2;
   const w = Math.exp(Math.log(cw) + (Math.log(g.w) - Math.log(cw)) * k);
   const cx = ccx + (g.cx - ccx) * k, cy = ccy + (g.cy - ccy) * k;
-  const done = Math.abs(g.cx - cx) < .3 && Math.abs(g.cy - cy) < .3 && Math.abs(g.w / w - 1) < .001;
+  const off = Math.hypot(g.cx - cx, g.cy - cy) / g.w, zoom = Math.abs(g.w / w - 1);
+  const done = off < .001 && zoom < .001;
   setCam(done ? g : { cx, cy, w, asp: g.asp });
   camRaf = done ? 0 : requestAnimationFrame(camStep);
+  if (off < .02 && zoom < .02) settled();
 }
 function startRide() {
   const d = cityDays().find(x => x.id === day);
@@ -378,7 +406,7 @@ function startRide() {
   ride = d ? buildRide(d) : null; hereId = null; lastP = 0; showing = -1;
   const cnt = $("#count"); if (cnt) cnt.textContent = ""; $("#fwd").textContent = "→";
   riderSprite();
-  if (ride) setProgress(0);
+  if (ride) { setProgress(0); wantCard(); } else placeCard(true);
 }
 function setRider(r) {
   rider = r; try { localStorage.setItem("ubahn-rider", r); } catch { }
@@ -395,13 +423,14 @@ function goToStop(k) {
   cancelAnimationFrame(tween);
   const from = lastP, to = k, dist = Math.abs(to - from);
   ride.span = [Math.floor(Math.min(from, to)), Math.ceil(Math.max(from, to))];
-  if (calm.matches || !dist) { setProgress(to); return; }
+  if (calm.matches || !dist) { setProgress(to); wantCard(); return; }
+  hideCard();
   const dur = Math.min(900 + dist * 550, 3000), t0 = performance.now();
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; // ease in and out (cubic)
   const step = now => {
     const t = Math.min((now - t0) / dur, 1);
     setProgress(from + (to - from) * ease(t));
-    if (t < 1) tween = requestAnimationFrame(step);
+    if (t < 1) tween = requestAnimationFrame(step); else { tween = 0; moving = 0; placeWalker(); wantCard(); }
   };
   tween = requestAnimationFrame(step);
 }
@@ -489,6 +518,24 @@ function scatter() {
   });
   box.style.height = y + rowH + 50 + "px";
   trinkets();
+}
+// Cute stickers stuck around the edges of the map (draggable, like everything else on the page).
+const STICKERS = [
+  ["heart", 9, 26, -12, `<svg viewBox="0 0 40 36"><path d="M20 34 C6 24 1 16 3 9 C5 2 15 0 20 8 C25 0 35 2 37 9 C39 16 34 24 20 34Z" fill="#f6b8c8" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><ellipse cx="11" cy="10" rx="4" ry="2.4" fill="#fff" opacity=".6" transform="rotate(-35 11 10)"/></svg>`],
+  ["star", 92, 14, 14, `<svg viewBox="0 0 40 40"><path d="M20 2 L25 14 L38 15 L28 24 L31 37 L20 30 L9 37 L12 24 L2 15 L15 14Z" fill="#fbe08f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>`],
+  ["tower", 95, 52, 6, `<svg viewBox="0 0 40 90"><g stroke="#fff" stroke-width="3" stroke-linejoin="round"><path d="M18 4h4v22h-4z" fill="#b8c4e0"/><circle cx="20" cy="34" r="10" fill="#c9b8e6"/><path d="M17 44h6l3 44h-12z" fill="#b8c4e0"/></g><path d="M11 33h18" stroke="#fff" stroke-width="1.5"/></svg>`],
+  ["flower", 72, 90, 0, `<svg viewBox="0 0 44 44"><g fill="#bfe3cf" stroke="#fff" stroke-width="2.5"><circle cx="22" cy="10" r="9"/><circle cx="34" cy="20" r="9"/><circle cx="29" cy="34" r="9"/><circle cx="15" cy="34" r="9"/><circle cx="10" cy="20" r="9"/></g><circle cx="22" cy="23" r="7" fill="#fbe08f" stroke="#fff" stroke-width="2.5"/></svg>`],
+  ["sparkle", 55, 6, 0, `<svg viewBox="0 0 40 40"><path d="M20 1 C22 14 26 18 39 20 C26 22 22 26 20 39 C18 26 14 22 1 20 C14 18 18 14 20 1Z" fill="#c9b8e6" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>`],
+  ["cloud", 4, 62, -6, `<svg viewBox="0 0 90 50"><path d="M20 44 C6 44 3 30 13 25 C11 12 28 8 34 16 C38 4 60 4 63 18 C76 14 86 26 79 35 C84 44 74 46 70 44Z" fill="#cfe4f6" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><text x="44" y="35" text-anchor="middle" font-family="Dila, cursive" font-size="15" fill="#5a6f86">berlin</text></svg>`],
+  ["pretzel", 86, 78, 18, `<svg viewBox="0 0 60 50"><path d="M30 44 C10 44 4 30 10 18 C16 6 30 8 30 22 C30 8 44 6 50 18 C56 30 50 44 30 44 M14 36 L46 20 M46 36 L14 20" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M30 44 C10 44 4 30 10 18 C16 6 30 8 30 22 C30 8 44 6 50 18 C56 30 50 44 30 44 M14 36 L46 20 M46 36 L14 20" fill="none" stroke="#e8b98a" stroke-width="6" stroke-linecap="round"/><g fill="#fff"><circle cx="20" cy="14" r="1.3"/><circle cx="42" cy="14" r="1.3"/><circle cx="30" cy="40" r="1.3"/></g></svg>`],
+  ["smile", 30, 93, 8, `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fbe08f" stroke="#fff" stroke-width="3"/><circle cx="14" cy="16" r="2" fill="#5b4a2a"/><circle cx="26" cy="16" r="2" fill="#5b4a2a"/><path d="M12 23 C15 29 25 29 28 23" fill="none" stroke="#5b4a2a" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="23" r="2.5" fill="#f6b8c8"/><circle cx="30" cy="23" r="2.5" fill="#f6b8c8"/></svg>`],
+];
+function mapStickers() {
+  const b = $(".board"); if (!b || $(".mapstickers")) return;
+  const box = document.createElement("div"); box.className = "mapstickers"; box.setAttribute("aria-hidden", "true");
+  box.innerHTML = STICKERS.map(([k, x, y, r, svgS]) => `<div class="msticker s-${k}" style="left:${x}%;top:${y}%;--r:${r}deg">${svgS}</div>`).join("");
+  b.querySelector(".mapcol").after(box);
+  box.querySelectorAll(".msticker").forEach((n, i) => draggable(n, "msticker:" + STICKERS[i][0]));
 }
 // metal trinkets scattered over the table: stars, paper clips, keys and a safety pin. All draggable.
 const METAL = `<defs>
@@ -596,6 +643,7 @@ document.querySelectorAll(".piece").forEach(p => draggable(p, "piece:" + p.datas
 $("#tidy").addEventListener("click", () => { pos = {}; savePos(); document.querySelectorAll("[data-key]").forEach(n => applyPos(n, n.dataset.key)); });
 
 $("#tk")?.remove();
+mapStickers();
 
 // ---------- city pages ----------
 // The handwriting font's punctuation looks off, so anything set in it is written without punctuation

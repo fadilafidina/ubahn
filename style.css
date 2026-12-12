@@ -458,3 +458,4 @@ html{scroll-snap-type:y mandatory}
   .board .cards{bottom:118px}
   .stations{min-height:100dvh}
 }
+.board .cards .scard .shots .pola.wide{grid-column:span 2}

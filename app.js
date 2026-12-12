@@ -326,8 +326,20 @@ function placeCard(force) {
   shots.style.gridAutoRows = "";
   const maxH = parseFloat(getComputedStyle(on).maxHeight) || B.height * .8;
   const head = on.scrollHeight - shots.offsetHeight, room = maxH - head - 48;
-  const rowH = Math.max(70, Math.min(B.width < 700 ? 150 : 260, (room - (rows - 1) * 12) / rows));
+  // landscape photos take two columns so nothing gets cropped into a thin strip
+  shots.querySelectorAll("img").forEach(im => {
+    const set = () => { im.closest(".pola")?.classList.toggle("wide", im.naturalWidth > im.naturalHeight * 1.1); };
+    if (im.complete && im.naturalWidth) set(); else if (!im._w) { im._w = 1; im.addEventListener("load", () => { set(); placeCard(true); }, { once: true }); }
+  });
+  const slots = [...shots.children].reduce((a, p) => a + (p.classList.contains("wide") ? 2 : 1), 0), rows2 = Math.ceil(slots / 3);
+  // rows never taller than a 3:4 photo in one column, so portraits keep their shape
+  // and if the card is short on room, the whole grid gets narrower instead of the photos getting squashed
+  shots.style.width = "";
+  const colW = (shots.clientWidth - 24) / 3, natural = (colW - 12) / .75 + 12;
+  const phone = B.width < 700;
+  const rowH = phone ? natural : Math.max(90, Math.min(natural, (room - (rows2 - 1) * 12) / rows2));
   shots.style.gridAutoRows = rowH + "px";
+  if (rowH < natural) { const cw = (rowH - 12) * .75 + 12; shots.style.width = cw * 3 + 24 + "px"; shots.style.marginInline = "auto"; }
 }
 addEventListener("resize", () => placeCard(true));
 function placeWalker() {

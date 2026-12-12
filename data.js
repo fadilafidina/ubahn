@@ -203,7 +203,7 @@ window.NOTES = {
   "berlin/nordbahnhof": { note: "Nordbahnhof had the ghost stations exhibition, so eerie and liminal. The Christmas train looked like a movie, so decorated.", photos: ["photos/nordbahnhof-1.jpg", "photos/nordbahnhof-2.jpg", "photos/nordbahnhof-3.jpg"] },
   "berlin/museumsinsel": { note: "I sat here for half an hour staring at the stars and watching time fly by.", photos: ["photos/museumsinsel-1.jpg", "photos/museumsinsel-2.jpg", "photos/museumsinsel-3.jpg"] },
   "berlin/dahlemdorf": { note: "The wooden bench people had b**bs and a ding dong :P", photos: ["photos/dahlemdorf-1.jpg"] },
-  "berlin/samariter": { photos: ["photos/samariter-1.jpg", "photos/samariter-2.jpg", "photos/samariter-3.jpg"] },
+  "berlin/samariter": { photos: ["photos/samariter-4.jpg", "photos/samariter-5.jpg", "photos/samariter-6.jpg", "photos/samariter-7.jpg", "photos/samariter-1.jpg", "photos/samariter-2.jpg", "photos/samariter-3.jpg"] },
   "berlin/tempelhof": { note: "Went out to Tempelhof Park and it was so eerie and mystical, full of birds against the grey skies.", photos: ["photos/tempelhof-1.jpg", "photos/tempelhof-2.jpg"] },
   "berlin/suedkreuz": { note: "This was our transit station between Leipzig and Berlin! It has fun lifts.", photos: ["photos/suedkreuz-1.jpg", "photos/suedkreuz-2.jpg", "photos/suedkreuz-3.jpg", "photos/suedkreuz-4.jpg", "photos/suedkreuz-5.jpg"] },
   "berlin/ostbahnhof": { note: "Near the water, and met work locals here! The station was eerie at night.", photos: ["photos/ostbahnhof-1.jpg", "photos/ostbahnhof-2.jpg", "photos/ostbahnhof-3.jpg", "photos/ostbahnhof-4.jpg"] },

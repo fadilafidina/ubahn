@@ -211,22 +211,23 @@ function render() {
     if (v) {
       g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", name); g.dataset.id = id;
       // a round sticker: white rim, pastel fill in the line's colour, a soft shadow, a big readable number
-      if (id === hereId) g.appendChild(el("circle", { class: "halo", cx: x, cy: y, r: 27 * u, fill: pastel(col, .35), opacity: .5 }));
+      if (id === hereId) g.appendChild(el("circle", { class: "halo", cx: x, cy: y, r: 31 * u, fill: pastel(col, .35), opacity: .5 }));
       const st = el("g", { class: "ring", filter: "url(#stk)" });
-      st.append(el("circle", { cx: x, cy: y, r: 18 * u, fill: "#fffdf8" }), el("circle", { cx: x, cy: y, r: 14.5 * u, fill: pastel(col, .35) }));
+      st.append(el("circle", { cx: x, cy: y, r: 21 * u, fill: "#fffdf8" }), el("circle", { cx: x, cy: y, r: 17.5 * u, fill: pastel(col, .35) }));
       g.appendChild(st);
       if (order[id]) {
-        const t = el("text", { class: "num", x, y: y + 7.2 * u, "text-anchor": "middle", "font-size": 21 * u, "stroke-width": 0 });
-        t.style.fill = "#2b2723"; t.textContent = order[id]; g.appendChild(t);
+        const t = el("text", { class: "num", x, y: y + 9 * u, "text-anchor": "middle", "stroke-width": 0 });
+        // set on style so the page's general .num rule can't shrink it
+        t.style.fontSize = 26 * u + "px"; t.style.fill = "#2b2723"; t.textContent = order[id]; g.appendChild(t);
       }
     } else {
       // stations you only rolled through: a tiny pearl on the line
       g.appendChild(el("circle", { cx: x, cy: y, r: 4 * u, fill: "#fffdf8", stroke: pastel(col, .2), "stroke-width": 1.8 * u }));
     }
-    if (v) labels.push({ g, x, y, name, v, fs: (v ? 24 : 15) * u, off: (v ? 23 : 7) * u, pri: (id === hereId ? -1 : 0) + (today.has(id) ? 0 : 2) + (v ? 0 : 4) });
+    if (v) labels.push({ g, x, y, name, v, fs: (v ? 24 : 15) * u, off: (v ? 27 : 7) * u, pri: (id === hereId ? -1 : 0) + (today.has(id) ? 0 : 2) + (v ? 0 : 4) });
     dyn.appendChild(g);
   }
-  const placed = [...routeAll].map(id => { const [x, y] = xy[id], rr = (visited.has(id) ? 19 : 5) * u; return { x0: x - rr, x1: x + rr, y0: y - rr, y1: y + rr }; });
+  const placed = [...routeAll].map(id => { const [x, y] = xy[id], rr = (visited.has(id) ? 22 : 5) * u; return { x0: x - rr, x1: x + rr, y0: y - rr, y1: y + rr }; });
   const hit = r => placed.some(p => r.x0 < p.x1 && r.x1 > p.x0 && r.y0 < p.y1 && r.y1 > p.y0);
   for (const L of labels.sort((a, b) => a.pri - b.pri)) {
     const w = L.name.length * L.fs * .47, h = L.fs * .9, o = L.off;

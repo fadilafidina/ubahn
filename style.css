@@ -346,7 +346,7 @@ body{font-size:21px}
 .scrollcue{display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin-top:34px;text-decoration:none;color:var(--mute);pointer-events:auto;font:19px var(--hand)}
 .scrollcue b{font:400 24px var(--serif);animation:cue 2.2s ease-in-out infinite}
 @keyframes cue{50%{transform:translateY(7px)}}
-.crowpiece{width:clamp(80px,9vw,120px)}
+.crowpiece{width:clamp(110px,12vw,160px)}
 .crowpiece img{display:block;width:100%}
 .minipola{width:clamp(110px,12vw,160px)}
 .minipola div{background:#fbf9f3;padding:7px 7px 6px;box-shadow:3px 6px 14px var(--shadow)}
@@ -425,7 +425,7 @@ html{scroll-snap-type:y mandatory}
   .desk .sticky{--x:6%!important;--y:74%!important;width:84px;padding:9px}
   .desk .sticky p{font-size:15px}
   .desk [data-piece="pola1"]{--x:36%!important;--y:76%!important;width:104px}
-  .desk .crowpiece{--x:72%!important;--y:75%!important;width:74px}
+  .desk .crowpiece{--x:72%!important;--y:75%!important;width:100px}
   .desk .trinket{transform:translate(var(--dx,0px),var(--dy,0px)) rotate(var(--r,0deg)) scale(.8)}
   .pinon{width:20px;top:-11px}
 
@@ -518,3 +518,5 @@ html{scroll-snap-type:y mandatory}
 .board .cards .scard .shots .pola:hover{transform:translateY(-2px)}
 /* until the photos load and get measured, keep each one small instead of full size */
 .board .cards .scard .shots .pola:not([style*="height"]){width:120px;height:90px}
+/* phones: keep just the arrows and the stop count under the map */
+@media(max-width:700px){#walltog,#fit{display:none}}

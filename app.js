@@ -300,9 +300,9 @@ function riderSprite() {
       <rect x="-1.5" y="-4" width="3" height="8" fill="#1b1a18"/>
       <circle class="badge" cx="9" cy="0" r="3.4" fill="#fff" stroke="#1b1a18" stroke-width="1"/>`;
   } else {
-    // a real hooded crow (Nebelkrähe), cut out of a photo; it faces left, feet at 0,0
-    g.innerHTML = `<ellipse cx="0" cy="0" rx="11" ry="2.6" fill="rgba(0,0,0,.2)"/>
-      <g class="hop"><image href="cutouts/crow.png" x="-19" y="-41" width="38" height="42" style="filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 .6px #fff)"/></g>`;
+    // dila's own hooded crow (Nebelkrähe) from the Golden Horn, cut out of her photo; it faces left, feet at 0,0
+    g.innerHTML = `<ellipse cx="0" cy="0" rx="13" ry="2.6" fill="rgba(0,0,0,.2)"/>
+      <g class="hop"><image href="cutouts/crow.png" x="-18" y="-31" width="52" height="32" style="filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 .6px #fff)"/></g>`;
   }
 }
 let moving = 0;

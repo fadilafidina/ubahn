@@ -97,23 +97,48 @@ function setupCity() {
   const cos = Math.cos(lat0 * Math.PI / 180);
   xy = {};
   for (const id of all) { const s = cityData.stations[id]; xy[id] = [s[2] * cos * K, -s[1] * K]; }
+  warp = null;
   // Not to scale: spread the crowded centre out and pull the far-flung stops in,
   // so stations a few hundred metres apart get room to breathe.
   const mine = DAYS.filter(d => d.city === city).flatMap(ids).filter(id => xy[id]);
   if (mine.length) {
     const cx = mine.reduce((a, id) => a + xy[id][0], 0) / mine.length, cy = mine.reduce((a, id) => a + xy[id][1], 0) / mine.length;
     const R0 = 900, P = .42;
-    for (const id of all) {
-      const dx = xy[id][0] - cx, dy = xy[id][1] - cy, r = Math.hypot(dx, dy);
-      if (!r) continue;
-      const k = R0 * Math.pow(r / R0, P) / r;
-      xy[id] = [cx + dx * k * 1.6, cy + dy * k * 1.6];
-    }
+    warp = q => { const dx = q[0] - cx, dy = q[1] - cy, r = Math.hypot(dx, dy); if (!r) return q; const k = R0 * Math.pow(r / R0, P) / r; return [cx + dx * k * 1.6, cy + dy * k * 1.6]; };
+    for (const id of all) xy[id] = warp(xy[id]);
   }
+  proj = (lat, lon) => { const q = [lon * cos * K, -lat * K]; return warp ? warp(q) : q; };
   buildGraph();
   svg.innerHTML = "";
   svg.innerHTML = `<defs><filter id="stk" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy=".8" stdDeviation="1" flood-color="#5a4020" flood-opacity=".35"/></filter></defs>`;
-  svg.append(el("g", { id: "legs" }), el("g", { id: "dyn" }), el("g", { id: "walker" }));
+  svg.innerHTML += `<defs><filter id="sticker" x="-30%" y="-30%" width="160%" height="160%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="d"/><feFlood flood-color="#fffdf8"/><feComposite in2="d" operator="in" result="w"/><feDropShadow in="w" dx="0" dy="1.2" stdDeviation="1.4" flood-color="#5a4020" flood-opacity=".28" result="ws"/><feMerge><feMergeNode in="ws"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  svg.append(el("g", { id: "wall" }), el("g", { id: "legs" }), el("g", { id: "monu" }), el("g", { id: "dyn" }), el("g", { id: "walker" }));
+  drawWall();
+}
+let warp = null, proj = () => [0, 0];
+// Roughly where the Wall ran through the inner city (north to south), for the toggle.
+const WALL = [[52.5560,13.3985],[52.5470,13.4010],[52.5418,13.4028],[52.5395,13.4005],[52.5352,13.3900],[52.5342,13.3855],[52.5345,13.3770],[52.5330,13.3718],[52.5277,13.3712],[52.5235,13.3728],[52.5205,13.3770],[52.5184,13.3786],[52.5163,13.3779],[52.5126,13.3772],[52.5095,13.3768],[52.5070,13.3800],[52.5072,13.3905],[52.5079,13.3990],[52.5060,13.4100],[52.5068,13.4168],[52.5097,13.4238],[52.5055,13.4370],[52.5019,13.4455],[52.4965,13.4512],[52.4880,13.4560],[52.4732,13.4580],[52.4640,13.4640]];
+let wallOn = true;
+try { wallOn = localStorage.getItem("ubahn-wall") !== "0"; } catch { }
+function drawWall() {
+  const g = $("#wall"); if (!g) return;
+  const pts = WALL.map(([a, b]) => proj(a, b)), d = smoothPath(pts);
+  const mk = (stroke, w, extra = {}) => { const p = el("path", { d, fill: "none", stroke, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round", ...extra }); p.style.vectorEffect = "non-scaling-stroke"; g.appendChild(p); };
+  g.innerHTML = ""; mk("#d9cfc0", 16, { opacity: .55 }); mk("#9b8b78", 2, { "stroke-dasharray": "1 7", opacity: .9 });
+  g.style.display = wallOn ? "" : "none";
+}
+// Little illustrated landmark stickers, placed where they really are.
+const MONUMENTS = [
+  { name: "Fernsehturm", at: [52.5208, 13.4094], s: 1.15, svg: `<path d="M-1.6 -92 h3.2 v22 h-3.2z" fill="#d7d3e6"/><path d="M0 -104 v13" stroke="#8a7a9e" stroke-width="1.4"/><circle cx="0" cy="-60" r="11" fill="#e9c6d6"/><path d="M-11 -61 h22" stroke="#fff" stroke-width="1.4" opacity=".8"/><circle cx="-4" cy="-64" r="2.6" fill="#fff" opacity=".7"/><path d="M-3 -50 h6 l2.5 50 h-11z" fill="#d7d3e6"/><path d="M-8 0 h16" stroke="#8a7a9e" stroke-width="1.4"/>` },
+  { name: "Brandenburger Tor", at: [52.5163, 13.3777], s: 1, svg: `<path d="M-30 -30 h60 v6 h-60z" fill="#efdcb4"/><path d="M-26 -38 h52 l-3 8 h-46z" fill="#e8d1a2"/><g fill="#f3e4c4">${[-24, -15, -6, 3, 12, 21].map(x => `<rect x="${x}" y="-24" width="4" height="24"/>`).join("")}</g><path d="M-6 -38 c0 -6 3 -9 6 -9 c3 0 6 3 6 9" fill="#b7d3c4"/><path d="M-32 0 h64" stroke="#a08a63" stroke-width="1.4"/>` },
+  { name: "Bundestag", at: [52.5186, 13.3761], s: .95, svg: `<path d="M-38 -26 h76 v26 h-76z" fill="#efe4cf"/><rect x="-40" y="-34" width="12" height="34" fill="#e6d8bd"/><rect x="28" y="-34" width="12" height="34" fill="#e6d8bd"/><path d="M-14 -26 h28 l-14 -8z" fill="#e6d8bd"/><path d="M-13 -34 a13 13 0 0 1 26 0z" fill="#cfe2ef"/><path d="M-13 -34 a13 13 0 0 1 26 0 M-7 -34 a7 12 0 0 1 14 0 M0 -47 v13" fill="none" stroke="#9fb9cc" stroke-width="1"/><g fill="#d6c7a8">${[-22, -12, -2, 8, 18].map(x => `<rect x="${x}" y="-20" width="5" height="10"/>`).join("")}</g><path d="M-42 0 h84" stroke="#a08a63" stroke-width="1.4"/>` },
+  { name: "Berliner Dom", at: [52.5190, 13.4010], s: 1, svg: `<path d="M-34 -30 h68 v30 h-68z" fill="#efe2cc"/><path d="M-16 -30 a16 18 0 0 1 32 0z" fill="#a9d4c0"/><path d="M-3 -48 h6 v-6 h-6z M0 -54 v-6" fill="#a9d4c0" stroke="#7fae98" stroke-width="1"/><path d="M-34 -30 a6 8 0 0 1 12 0z M22 -30 a6 8 0 0 1 12 0z" fill="#a9d4c0"/><g fill="#dfcfb2">${[-28, -18, 12, 22].map(x => `<rect x="${x}" y="-22" width="5" height="14" rx="2.5"/>`).join("")}</g><path d="M-6 0 v-14 a6 6 0 0 1 12 0 v14z" fill="#dfcfb2"/><path d="M-36 0 h72" stroke="#a08a63" stroke-width="1.4"/>` },
+  { name: "Checkpoint Charlie", at: [52.5075, 13.3904], s: .9, svg: `<rect x="-14" y="-26" width="28" height="22" fill="#fbf7ee"/><path d="M-17 -26 h34 l-3 -5 h-28z" fill="#e7d3a8"/><rect x="-10" y="-21" width="8" height="8" fill="#cfe2ef"/><rect x="3" y="-21" width="8" height="8" fill="#cfe2ef"/><path d="M-20 -4 h40 v4 h-40z" fill="#e8d6b0"/><path d="M-22 0 h44" stroke="#a08a63" stroke-width="1.4"/>` },
+  { name: "Oberbaumbrücke", at: [52.5016, 13.4455], s: .9, svg: `<path d="M-40 -8 h80 v8 h-80z" fill="#eebfae"/><path d="M-36 0 a8 7 0 0 1 16 0 M-12 0 a8 7 0 0 1 16 0 M12 0 a8 7 0 0 1 16 0" fill="#fbf7ee"/><rect x="-14" y="-30" width="9" height="22" fill="#eebfae"/><rect x="5" y="-30" width="9" height="22" fill="#eebfae"/><path d="M-15 -30 l5.5 -7 l5.5 7z M4 -30 l5.5 -7 l5.5 7z" fill="#d79c88"/><path d="M-42 0 h84" stroke="#8fb3c9" stroke-width="2"/>` },
+];
+function drawMonuments(u) {
+  const g = $("#monu"); if (!g) return;
+  g.innerHTML = MONUMENTS.map(m => { const [x, y] = proj(...m.at), k = u * m.s * 1.7; return `<g class="monu" transform="translate(${x} ${y}) scale(${k})" filter="url(#sticker)"><title>${esc(m.name)}</title>${m.svg}</g>`; }).join("");
 }
 function drawLegs() {
   const g = $("#legs"); if (!g) return; g.innerHTML = "";
@@ -173,6 +198,7 @@ function render() {
   svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
   const u = upp(), dyn = $("#dyn"), INK = ink(), PAPER = paper();
   dyn.innerHTML = "";
+  drawMonuments(u);
   const all = cityDays(), sel = selDays();
   const visited = new Set(visitedIn(all)), routeAll = onRoute(all), today = onRoute(sel);
   const order = {}; if (day !== "all") { let k = 0; sel[0]?.stops.forEach(s => { s = norm(s); if (!s.pass && !s.unknown) k++; if (s.id && !s.pass) order[s.id] ??= k; }); }
@@ -197,13 +223,13 @@ function render() {
       // stations you only rolled through: a tiny pearl on the line
       g.appendChild(el("circle", { cx: x, cy: y, r: 4 * u, fill: "#fffdf8", stroke: pastel(col, .2), "stroke-width": 1.8 * u }));
     }
-    if (v) labels.push({ g, x, y, name, v, fs: (v ? 19 : 14) * u, off: (v ? 23 : 7) * u, pri: (id === hereId ? -1 : 0) + (today.has(id) ? 0 : 2) + (v ? 0 : 4) });
+    if (v) labels.push({ g, x, y, name, v, fs: (v ? 24 : 15) * u, off: (v ? 23 : 7) * u, pri: (id === hereId ? -1 : 0) + (today.has(id) ? 0 : 2) + (v ? 0 : 4) });
     dyn.appendChild(g);
   }
   const placed = [...routeAll].map(id => { const [x, y] = xy[id], rr = (visited.has(id) ? 19 : 5) * u; return { x0: x - rr, x1: x + rr, y0: y - rr, y1: y + rr }; });
   const hit = r => placed.some(p => r.x0 < p.x1 && r.x1 > p.x0 && r.y0 < p.y1 && r.y1 > p.y0);
   for (const L of labels.sort((a, b) => a.pri - b.pri)) {
-    const w = L.name.length * L.fs * .44, h = L.fs * .9, o = L.off;
+    const w = L.name.length * L.fs * .47, h = L.fs * .9, o = L.off;
     for (const [dx, dy, a] of [[o, -o * .4, "start"], [o, o * .4 + h * .8, "start"], [-o, -o * .4, "end"], [-o, o * .4 + h * .8, "end"], [0, -o - 2 * u, "middle"], [0, o + h, "middle"]]) {
       const lx = a === "end" ? L.x + dx - w : a === "middle" ? L.x - w / 2 : L.x + dx;
       const r = { x0: lx, x1: lx + w, y0: L.y + dy - h, y1: L.y + dy + h * .2 };
@@ -292,18 +318,16 @@ function maybeShowCard() {
 function placeCard(force) {
   const c = $("#cards"), board = $(".board");
   if (!c || !board) return;
-  if (!force && !c.classList.contains("overview")) return;
-  if (c.classList.contains("overview") || !ride || !vb) { c.style.left = c.style.top = ""; return; }
-  const B = board.getBoundingClientRect(), R = svg.getBoundingClientRect();
-  const sx = R.left - B.left + (ride.pos[0] - vb.x) / vb.w * R.width, sy = R.top - B.top + (ride.pos[1] - vb.y) / vb.h * R.height;
-  const tools = $(".maptools"), cw = c.offsetWidth, ch = c.offsetHeight, m = 16, gap = 84, bottom = (tools ? tools.getBoundingClientRect().top - B.top : B.height - 60) - 10;
-  if (B.width < 700) { c.style.left = m + "px"; c.style.top = Math.max(m, bottom - ch) + "px"; return; }
-  const fits = side => side > 0 ? sx + gap + cw <= B.width - m : sx - gap - cw >= m;
-  if (!fits(cardSide) && fits(-cardSide)) cardSide = -cardSide;
-  let x = cardSide > 0 ? sx + gap : sx - gap - cw;
-  x = Math.max(m, Math.min(B.width - m - cw, x));
-  const y = Math.max(m, Math.min(bottom - ch, sy - ch * .35));
-  c.style.left = x.toFixed(1) + "px"; c.style.top = y.toFixed(1) + "px";
+  c.style.left = c.style.top = "";
+  const on = c.querySelector(".scard.on"), shots = on?.querySelector(".shots");
+  if (!shots) return;
+  // three photos across; rows shrink so the whole card fits on screen
+  const n = shots.children.length, rows = Math.ceil(n / 3), B = board.getBoundingClientRect();
+  shots.style.gridAutoRows = "";
+  const maxH = parseFloat(getComputedStyle(on).maxHeight) || B.height * .8;
+  const head = on.scrollHeight - shots.offsetHeight, room = maxH - head - 48;
+  const rowH = Math.max(70, Math.min(B.width < 700 ? 150 : 260, (room - (rows - 1) * 12) / rows));
+  shots.style.gridAutoRows = rowH + "px";
 }
 addEventListener("resize", () => placeCard(true));
 function placeWalker() {
@@ -382,7 +406,8 @@ function follow(k) {
   w = Math.min(w, 3200);
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2 * .35 + ride.pos[0] * .65, cy = (Math.min(...ys) + Math.max(...ys)) / 2 * .35 + ride.pos[1] * .65;
   // on phones the day tabs sit at the top and the card at the bottom: keep the rider in the open band between them
-  camGoal = r.width < 700 ? { cx: ride.pos[0], cy: ride.pos[1] + w * asp * .16, w, asp } : { cx, cy, w, asp };
+  const cardW = r.width >= 700 ? ($("#cards")?.offsetWidth || 0) + 32 : 0;
+  camGoal = r.width < 700 ? { cx: ride.pos[0], cy: ride.pos[1] + w * asp * .16, w, asp } : { cx: cx + cardW / 2 * (w / r.width), cy, w, asp };
   if (!vb || calm.matches) { setCam(camGoal); return; }
   if (!camRaf) { camT = 0; camRaf = requestAnimationFrame(camStep); }
 }
@@ -448,9 +473,8 @@ function renderPad() {
   const ds = cityDays(), sel = selDays();
   $("#cityname").textContent = cityData.name;
   $("#blurb").textContent = cityData.blurb;
-  $("#days").innerHTML = [`<button class="day" data-day="all" aria-pressed="${day === "all"}">All days</button>`]
-    .concat(ds.map(d => `<button class="day" data-day="${esc(d.id)}" aria-pressed="${day === d.id}">${esc(d.title || "Day " + dayNum(d))}</button>`)).join("");
-  $("#daytitle").textContent = day === "all" ? `${visitedIn(ds).length} stops over ${ds.length} day${ds.length === 1 ? "" : "s"}. Pick a day to ride it.` : `Day ${dayNum(sel[0])}${sel[0].date ? " · " + sel[0].date : ""}. Press → to ride.`;
+  $("#days").innerHTML = ds.map(d => `<button class="day" data-day="${esc(d.id)}" aria-pressed="${day === d.id}">${esc(d.title || "Day " + dayNum(d))}</button>`).join("");
+  $("#daytitle").textContent = day === "all" ? "pick a day to ride it" : "press the arrows to ride";
   $("#samplenote").hidden = !ds.some(d => d.sample);
   $("#prev").disabled = $("#next").disabled = ds.length === 0;
 
@@ -521,19 +545,27 @@ function scatter() {
 }
 // Cute stickers stuck around the edges of the map (draggable, like everything else on the page).
 const STICKERS = [
-  ["heart", 9, 26, -12, `<svg viewBox="0 0 40 36"><path d="M20 34 C6 24 1 16 3 9 C5 2 15 0 20 8 C25 0 35 2 37 9 C39 16 34 24 20 34Z" fill="#f6b8c8" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><ellipse cx="11" cy="10" rx="4" ry="2.4" fill="#fff" opacity=".6" transform="rotate(-35 11 10)"/></svg>`],
-  ["star", 92, 14, 14, `<svg viewBox="0 0 40 40"><path d="M20 2 L25 14 L38 15 L28 24 L31 37 L20 30 L9 37 L12 24 L2 15 L15 14Z" fill="#fbe08f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>`],
-  ["tower", 95, 52, 6, `<svg viewBox="0 0 40 90"><g stroke="#fff" stroke-width="3" stroke-linejoin="round"><path d="M18 4h4v22h-4z" fill="#b8c4e0"/><circle cx="20" cy="34" r="10" fill="#c9b8e6"/><path d="M17 44h6l3 44h-12z" fill="#b8c4e0"/></g><path d="M11 33h18" stroke="#fff" stroke-width="1.5"/></svg>`],
-  ["flower", 72, 90, 0, `<svg viewBox="0 0 44 44"><g fill="#bfe3cf" stroke="#fff" stroke-width="2.5"><circle cx="22" cy="10" r="9"/><circle cx="34" cy="20" r="9"/><circle cx="29" cy="34" r="9"/><circle cx="15" cy="34" r="9"/><circle cx="10" cy="20" r="9"/></g><circle cx="22" cy="23" r="7" fill="#fbe08f" stroke="#fff" stroke-width="2.5"/></svg>`],
-  ["sparkle", 55, 6, 0, `<svg viewBox="0 0 40 40"><path d="M20 1 C22 14 26 18 39 20 C26 22 22 26 20 39 C18 26 14 22 1 20 C14 18 18 14 20 1Z" fill="#c9b8e6" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>`],
-  ["cloud", 4, 62, -6, `<svg viewBox="0 0 90 50"><path d="M20 44 C6 44 3 30 13 25 C11 12 28 8 34 16 C38 4 60 4 63 18 C76 14 86 26 79 35 C84 44 74 46 70 44Z" fill="#cfe4f6" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><text x="44" y="35" text-anchor="middle" font-family="Dila, cursive" font-size="15" fill="#5a6f86">berlin</text></svg>`],
-  ["pretzel", 86, 78, 18, `<svg viewBox="0 0 60 50"><path d="M30 44 C10 44 4 30 10 18 C16 6 30 8 30 22 C30 8 44 6 50 18 C56 30 50 44 30 44 M14 36 L46 20 M46 36 L14 20" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M30 44 C10 44 4 30 10 18 C16 6 30 8 30 22 C30 8 44 6 50 18 C56 30 50 44 30 44 M14 36 L46 20 M46 36 L14 20" fill="none" stroke="#e8b98a" stroke-width="6" stroke-linecap="round"/><g fill="#fff"><circle cx="20" cy="14" r="1.3"/><circle cx="42" cy="14" r="1.3"/><circle cx="30" cy="40" r="1.3"/></g></svg>`],
-  ["smile", 30, 93, 8, `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fbe08f" stroke="#fff" stroke-width="3"/><circle cx="14" cy="16" r="2" fill="#5b4a2a"/><circle cx="26" cy="16" r="2" fill="#5b4a2a"/><path d="M12 23 C15 29 25 29 28 23" fill="none" stroke="#5b4a2a" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="23" r="2.5" fill="#f6b8c8"/><circle cx="30" cy="23" r="2.5" fill="#f6b8c8"/></svg>`],
+  ["heart", 4, 30, -12, `<svg viewBox="0 0 40 36"><path d="M20 34 C6 24 1 16 3 9 C5 2 15 0 20 8 C25 0 35 2 37 9 C39 16 34 24 20 34Z" fill="#f6b8c8" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><ellipse cx="11" cy="10" rx="4" ry="2.4" fill="#fff" opacity=".6" transform="rotate(-35 11 10)"/></svg>`],
+  ["cloud", 6, 56, -6, `<svg viewBox="0 0 90 50"><path d="M20 44 C6 44 3 30 13 25 C11 12 28 8 34 16 C38 4 60 4 63 18 C76 14 86 26 79 35 C84 44 74 46 70 44Z" fill="#cfe4f6" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><text x="44" y="35" text-anchor="middle" font-family="Dila, cursive" font-size="15" fill="#5a6f86">berlin</text></svg>`],
+  ["bear", 4, 80, 8, `<svg viewBox="0 0 48 48"><g stroke="#fff" stroke-width="3"><circle cx="12" cy="12" r="7" fill="#d9b48f"/><circle cx="36" cy="12" r="7" fill="#d9b48f"/><circle cx="24" cy="27" r="17" fill="#e3c19c"/></g><ellipse cx="24" cy="32" rx="7" ry="5" fill="#f6e6d2"/><circle cx="17" cy="24" r="2" fill="#4a3a2a"/><circle cx="31" cy="24" r="2" fill="#4a3a2a"/><path d="M22 30 h4 l-2 2z" fill="#4a3a2a"/><circle cx="13" cy="30" r="2.6" fill="#f6b8c8"/><circle cx="35" cy="30" r="2.6" fill="#f6b8c8"/></svg>`],
+  ["sparkle", 20, 92, 0, `<svg viewBox="0 0 40 40"><path d="M20 1 C22 14 26 18 39 20 C26 22 22 26 20 39 C18 26 14 22 1 20 C14 18 18 14 20 1Z" fill="#c9b8e6" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>`],
+  ["smile", 34, 95, 8, `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fbe08f" stroke="#fff" stroke-width="3"/><circle cx="14" cy="16" r="2" fill="#5b4a2a"/><circle cx="26" cy="16" r="2" fill="#5b4a2a"/><path d="M12 23 C15 29 25 29 28 23" fill="none" stroke="#5b4a2a" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="23" r="2.5" fill="#f6b8c8"/><circle cx="30" cy="23" r="2.5" fill="#f6b8c8"/></svg>`],
+  ["wurst", 46, 92, -6, `<svg viewBox="0 0 70 40"><path d="M6 24 h58 l-6 12 h-46z" fill="#fbf7ee" stroke="#fff" stroke-width="3"/><path d="M10 22 c8 -10 42 -10 50 0" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M10 22 c8 -10 42 -10 50 0" fill="none" stroke="#e3a27f" stroke-width="8" stroke-linecap="round"/><g fill="#f08c6c">${[18, 28, 38, 48].map(x => `<circle cx="${x}" cy="16" r="2"/>`).join("")}</g><circle cx="55" cy="24" r="1.4" fill="#d9c27a"/></svg>`],
+  ["flower", 58, 95, 0, `<svg viewBox="0 0 44 44"><g fill="#bfe3cf" stroke="#fff" stroke-width="2.5"><circle cx="22" cy="10" r="9"/><circle cx="34" cy="20" r="9"/><circle cx="29" cy="34" r="9"/><circle cx="15" cy="34" r="9"/><circle cx="10" cy="20" r="9"/></g><circle cx="22" cy="23" r="7" fill="#fbe08f" stroke="#fff" stroke-width="2.5"/></svg>`],
+  ["star", 30, 4, 14, `<svg viewBox="0 0 40 40"><path d="M20 2 L25 14 L38 15 L28 24 L31 37 L20 30 L9 37 L12 24 L2 15 L15 14Z" fill="#fbe08f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>`],
+  ["spree", 44, 6, 0, `<svg viewBox="0 0 70 30"><path d="M3 12 c8 -8 14 8 22 0 s14 8 22 0 s14 8 20 0 M3 22 c8 -8 14 8 22 0 s14 8 22 0 s14 8 20 0" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M3 12 c8 -8 14 8 22 0 s14 8 22 0 s14 8 20 0 M3 22 c8 -8 14 8 22 0 s14 8 22 0 s14 8 20 0" fill="none" stroke="#a9cde6" stroke-width="4" stroke-linecap="round"/></svg>`],
+  ["star2", 58, 4, -10, `<svg viewBox="0 0 40 40"><path d="M20 2 L25 14 L38 15 L28 24 L31 37 L20 30 L9 37 L12 24 L2 15 L15 14Z" fill="#f6b8c8" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>`],
+  ["ticket", 20, 16, -14, `<svg viewBox="0 0 64 34"><path d="M2 4 h60 v8 a5 5 0 0 0 0 10 v8 h-60 v-8 a5 5 0 0 0 0 -10z" fill="#fbe08f" stroke="#fff" stroke-width="3"/><path d="M20 6 v22" stroke="#e0b44a" stroke-dasharray="2 3"/><text x="40" y="22" text-anchor="middle" font-family="DM Mono, monospace" font-size="10" fill="#7a5d1c">AB</text></svg>`],
+  ["doner", 14, 44, 10, `<svg viewBox="0 0 50 50"><path d="M6 10 L44 10 L25 46Z" fill="#f2dcb0" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M11 14 h28 l-3 6 h-22z" fill="#bfe3a8"/><path d="M14 21 h22 l-3 6 h-16z" fill="#e8a99a"/><path d="M17 28 h16 l-3 6 h-10z" fill="#f6f0e2"/></svg>`],
+  ["heart2", 24, 68, 8, `<svg viewBox="0 0 40 36"><path d="M20 34 C6 24 1 16 3 9 C5 2 15 0 20 8 C25 0 35 2 37 9 C39 16 34 24 20 34Z" fill="#c9b8e6" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>`],
+  ["bike", 70, 93, -4, `<svg viewBox="0 0 60 40"><g fill="none" stroke="#fff" stroke-width="6"><circle cx="14" cy="26" r="10"/><circle cx="46" cy="26" r="10"/><path d="M14 26 L24 12 L38 12 L46 26 M24 12 L30 26 L38 12 M22 8 h6 M36 8 h6"/></g><g fill="none" stroke="#9fc3dc" stroke-width="3" stroke-linecap="round"><circle cx="14" cy="26" r="10"/><circle cx="46" cy="26" r="10"/><path d="M14 26 L24 12 L38 12 L46 26 M24 12 L30 26 L38 12 M22 8 h6 M36 8 h6"/></g></svg>`],
+  ["tower", 96, 90, 6, `<svg viewBox="0 0 40 90"><g stroke="#fff" stroke-width="3" stroke-linejoin="round"><path d="M18 4h4v22h-4z" fill="#b8c4e0"/><circle cx="20" cy="34" r="10" fill="#c9b8e6"/><path d="M17 44h6l3 44h-12z" fill="#b8c4e0"/></g><path d="M11 33h18" stroke="#fff" stroke-width="1.5"/></svg>`],
+  ["pretzel", 96, 5, 18, `<svg viewBox="0 0 60 50"><path d="M30 44 C10 44 4 30 10 18 C16 6 30 8 30 22 C30 8 44 6 50 18 C56 30 50 44 30 44 M14 36 L46 20 M46 36 L14 20" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M30 44 C10 44 4 30 10 18 C16 6 30 8 30 22 C30 8 44 6 50 18 C56 30 50 44 30 44 M14 36 L46 20 M46 36 L14 20" fill="none" stroke="#e8b98a" stroke-width="6" stroke-linecap="round"/><g fill="#fff"><circle cx="20" cy="14" r="1.3"/><circle cx="42" cy="14" r="1.3"/><circle cx="30" cy="40" r="1.3"/></g></svg>`],
 ];
 function mapStickers() {
   const b = $(".board"); if (!b || $(".mapstickers")) return;
   const box = document.createElement("div"); box.className = "mapstickers"; box.setAttribute("aria-hidden", "true");
-  box.innerHTML = STICKERS.map(([k, x, y, r, svgS]) => `<div class="msticker s-${k}" style="left:${x}%;top:${y}%;--r:${r}deg">${svgS}</div>`).join("");
+  box.innerHTML = STICKERS.map(([k, x, y, r, svgS]) => `<div class="msticker s-${k}${y > 85 ? " low" : ""}" style="left:${x}%;top:${y}%;--r:${r}deg">${svgS}</div>`).join("");
   b.querySelector(".mapcol").after(box);
   box.querySelectorAll(".msticker").forEach((n, i) => draggable(n, "msticker:" + STICKERS[i][0]));
 }
@@ -551,10 +583,33 @@ const TRINKETS = {
   keys: `<svg viewBox="0 0 60 28"><circle cx="10" cy="14" r="7.5" fill="url(#silver)" stroke="rgba(60,60,60,.4)" stroke-width=".5"/><circle cx="10" cy="14" r="2.4" fill="#e9e3d6"/><path d="M17 11.5 H56 l-2 3 l2 3 H50 l-1.5 2 l-1.5 -2 l-1.5 2 l-1.5 -2 l-1.5 2 l-1.5 -2 H17 Z" fill="url(#silver)" stroke="rgba(60,60,60,.4)" stroke-width=".5"/></svg>`,
   pin: `<svg viewBox="0 0 64 16"><path d="M6 8 a4 4 0 0 1 4 -4 H52 M10 12 H52" fill="none" stroke="url(#silver)" stroke-width="1.4" stroke-linecap="round"/><path d="M2 8 a4 4 0 0 0 8 0 a4 4 0 0 0 -8 0" fill="none" stroke="url(#silver)" stroke-width="1.4"/><rect x="50" y="2" width="12" height="12" rx="3" fill="url(#silver)" stroke="rgba(60,60,60,.4)" stroke-width=".5"/></svg>`,
 };
+const PINS = {
+  pingold: `<svg viewBox="0 0 30 34"><ellipse cx="17" cy="31" rx="7" ry="2" fill="rgba(60,40,20,.25)"/><path d="M15 18 L17 31" stroke="#8d9096" stroke-width="1.6" stroke-linecap="round"/><circle cx="15" cy="12" r="10" fill="url(#brass)" stroke="rgba(90,60,20,.45)" stroke-width=".6"/><circle cx="11.5" cy="8.5" r="3" fill="#fff" opacity=".6"/></svg>`,
+  pinsilver: `<svg viewBox="0 0 30 34"><ellipse cx="17" cy="31" rx="7" ry="2" fill="rgba(60,40,20,.25)"/><path d="M15 18 L17 31" stroke="#8d9096" stroke-width="1.6" stroke-linecap="round"/><circle cx="15" cy="12" r="10" fill="url(#silver)" stroke="rgba(60,60,60,.45)" stroke-width=".6"/><circle cx="11.5" cy="8.5" r="3" fill="#fff" opacity=".7"/></svg>`,
+  pinstar: `<svg viewBox="0 0 34 36"><path d="M17 20 L18 34" stroke="#8d9096" stroke-width="1.6" stroke-linecap="round"/><path d="M17 1 L21 10 L31 11 L23.5 17.5 L26 27 L17 22 L8 27 L10.5 17.5 L3 11 L13 10Z" fill="url(#brass)" stroke="rgba(90,60,20,.45)" stroke-width=".6"/><path d="M17 1 L17 22 M3 11 L23.5 17.5 M31 11 L10.5 17.5" stroke="#fff" stroke-width=".5" opacity=".5"/></svg>`,
+  pincopper: `<svg viewBox="0 0 30 34"><path d="M15 18 L17 31" stroke="#8d9096" stroke-width="1.6" stroke-linecap="round"/><path d="M15 23 C3 15 1 9 3 5 C5 1 12 1 15 6 C18 1 25 1 27 5 C29 9 27 15 15 23Z" fill="url(#copper)" stroke="rgba(90,40,20,.45)" stroke-width=".6"/><ellipse cx="9" cy="7" rx="3" ry="1.6" fill="#fff" opacity=".5" transform="rotate(-30 9 7)"/></svg>`,
+};
+function ensureMetal() { if (!$("#metaldefs")) document.body.insertAdjacentHTML("beforeend", `<svg id="metaldefs" width="0" height="0" style="position:absolute">${METAL}</svg>`); }
+// The landing page: pins stuck into the paper bits, and loose clips, stars, keys and pins around the edges.
+function landing() {
+  const desk = $("#desk"); if (!desk || desk.dataset.done) return; desk.dataset.done = 1;
+  ensureMetal();
+  const stuck = { ticket: "pingold", sticky: "pinstar", roundel: "pinsilver", pola1: "pincopper", pola2: "pingold", clock: "pinsilver" };
+  for (const [k, p] of Object.entries(stuck)) desk.querySelector(`[data-piece="${k}"]`)?.insertAdjacentHTML("beforeend", `<span class="pinon">${PINS[p]}</span>`);
+  const loose = [["clip", 19, 12, 30], ["star", 36, 14, -10], ["pinsilver", 62, 10, 0], ["starb", 68, 26, 20], ["key", 15, 54, -30], ["pingold", 91, 24, 0], ["clipb", 90, 56, -20],
+    ["starc", 40, 86, 15], ["pin", 70, 88, 8], ["keys", 82, 82, 25], ["pinstar", 33, 60, 0], ["clip", 50, 70, 70], ["pincopper", 12, 90, 0], ["star", 95, 70, 0], ["starb", 4, 18, 0]];
+  loose.forEach(([k, x, y, r], i) => {
+    const t = document.createElement("div");
+    t.className = "trinket t-" + k.replace(/[bc]$/, "").replace(/^pin(gold|silver|star|copper)$/, "pushpin");
+    t.innerHTML = TRINKETS[k] || PINS[k]; t.setAttribute("aria-hidden", "true");
+    t.style.left = x + "%"; t.style.top = y + "%"; t.style.setProperty("--r", r + "deg");
+    desk.append(t); draggable(t, "desk:" + i);
+  });
+}
 function trinkets() {
   const box = $("#polas"); if (!box) return;
   box.querySelectorAll(".trinket").forEach(t => t.remove());
-  if (!$("#metaldefs")) document.body.insertAdjacentHTML("beforeend", `<svg id="metaldefs" width="0" height="0" style="position:absolute">${METAL}</svg>`);
+  ensureMetal();
   const W = box.clientWidth, H = box.clientHeight;
   const rnd = i => { const x = Math.sin(i * 91.17 + 3.7) * 24634.6345; return x - Math.floor(x); };
   const list = ["star", "key", "starb", "clip", "pin", "starc", "keys", "star", "clipb", "starb", "star", "clip"];
@@ -598,6 +653,11 @@ function setDay(d) {
 function stepDay(k) { const o = cityDays().map(d => d.id); if (!o.length) return; const i = o.indexOf(day); setDay(o[i < 0 ? 0 : (i + k + o.length) % o.length]); }
 $("#prev").addEventListener("click", () => stepDay(-1));
 $("#next").addEventListener("click", () => stepDay(1));
+$("#walltog")?.addEventListener("click", () => {
+  wallOn = !wallOn; try { localStorage.setItem("ubahn-wall", wallOn ? "1" : "0"); } catch { }
+  $("#walltog").setAttribute("aria-pressed", wallOn); $("#wall").style.display = wallOn ? "" : "none";
+});
+$("#walltog")?.setAttribute("aria-pressed", wallOn);
 $("#fit").addEventListener("click", () => { follow_on = !follow_on; $("#fit").textContent = follow_on ? "Whole day" : "Follow"; if (follow_on && ride) setProgress(lastP); else fitMine(); });
 document.addEventListener("keydown", e => {
   if ($("#dlg").open || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
@@ -653,12 +713,12 @@ new MutationObserver(() => document.querySelectorAll(".polas .pola:not(.seen),.s
 document.querySelectorAll(".stations-head,.desk .piece,.hero").forEach(n => seen.observe(n));
 
 $("#tk")?.remove();
-mapStickers();
+mapStickers(); landing();
 
 // ---------- city pages ----------
 // The handwriting font's punctuation looks off, so anything set in it is written without punctuation
 // and with plain Latin letters (Südkreuz becomes Sudkreuz, Straße becomes Strasse).
-const HAND = ".sticky p,.maptools .hint,.pad .blurb,.daytitle,.pola .cap,.pola .meta,.card .when,.card .note,.scard .no,.scard .nt,.scard .tag,.sub,.ticket i,.overview p,.count,.fact b,.credit";
+const HAND = ".kicker,.scrollcue span,.minipola i,.sticky p,.maptools .hint,.pad .blurb,.daytitle,.pola .cap,.pola .meta,.card .when,.card .note,.scard .no,.scard .nt,.scard .tag,.sub,.ticket i,.overview p,.count,.fact b,.credit";
 const unpunct = t => t.replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2019']/g, "").replace(/[-\u2013\u2014\/]/g, " ").replace(/[.,;:!?\u2026\u00b7"\u201c\u201d()\[\]]/g, " ").replace(/ {2,}/g, " ").replace(/^ | $/gm, "");
 function dehand(root = document.body) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -666,6 +726,9 @@ function dehand(root = document.body) {
     if (!n.parentElement?.closest(HAND)) continue;
     const t = unpunct(n.nodeValue);
     if (t !== n.nodeValue && t.trim()) n.nodeValue = /^\s/.test(n.nodeValue) ? " " + t : t;
+    // handwriting is for plain Latin letters only: anything with numbers or symbols falls back to the serif
+    const h = n.parentElement.closest(HAND);
+    if (/[^A-Za-z\s]/.test(h.textContent)) h.classList.add("nohand"); else h.classList.remove("nohand");
   }
 }
 new MutationObserver(() => dehand()).observe(document.body, { childList: true, subtree: true, characterData: true });

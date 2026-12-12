@@ -179,7 +179,7 @@ window.DAYS = [
 // Notes and photos per station: "city/id": { note, photos: ["photos/file.jpg", ...] }
 window.NOTES = {
   "berlin/koch": { note: "Checkpoint Charlie." },
-  "berlin/rosenthaler": { note: "U8. Uranium pink tiles.", photos: ["photos/rosenthaler-1.jpg", "photos/rosenthaler-2.jpg", "photos/rosenthaler-3.jpg", "photos/rosenthaler-4.jpg"] },
+  "berlin/rosenthaler": { note: "U8. Uranium pink tiles.", photos: ["photos/rosenthaler-1.jpg", "photos/rosenthaler-2.jpg", "photos/rosenthaler-4.jpg"] },
   "berlin/kloster": { note: "The train thing at the end!" },
   "berlin/maerkisches": { note: "No poles!", photos: ["photos/maerkisches-1.jpg"] },
   "berlin/bernauer": { note: "Ghost station.", photos: ["photos/bernauer-1.jpg"] },
@@ -193,7 +193,7 @@ window.NOTES = {
   "berlin/breitenbach": { photos: ["photos/breitenbach-1.jpg", "photos/breitenbach-2.jpg"] },
   "berlin/wittenberg": { photos: ["photos/wittenberg-1.jpg", "photos/wittenberg-2.jpg", "photos/wittenberg-3.jpg"] },
   "berlin/rosalux": { photos: ["photos/rosalux-1.jpg", "photos/rosalux-2.jpg", "photos/rosalux-3.jpg", "photos/rosalux-4.jpg", "photos/rosalux-5.jpg", "photos/rosalux-6.jpg"] },
-  "berlin/alex": { photos: ["photos/alex-1.jpg", "photos/alex-2.jpg", "photos/alex-3.jpg", "photos/alex-4.jpg", "photos/alex-5.jpg", "photos/alex-7.jpg", "photos/alex-8.jpg"] },
+  "berlin/alex": { photos: ["photos/alex-1.jpg", "photos/alex-2.jpg", "photos/alex-3.jpg", "photos/alex-4.jpg", "photos/alex-5.jpg", "photos/alex-8.jpg"] },
   "berlin/bundestag": { photos: ["photos/bundestag-1.jpg", "photos/bundestag-2.jpg", "photos/bundestag-3.jpg"] },
   "berlin/nordbahnhof": { note: "The Christmas S-Bahn (Weihnachtszug) was in!", photos: ["photos/nordbahnhof-1.jpg", "photos/nordbahnhof-2.jpg", "photos/nordbahnhof-3.jpg"] },
   "berlin/museumsinsel": { note: "The starry blue ceiling.", photos: ["photos/museumsinsel-1.jpg", "photos/museumsinsel-2.jpg", "photos/museumsinsel-3.jpg"] },
@@ -204,7 +204,6 @@ window.NOTES = {
 // Photos not yet matched to a station: shown as "where was this?" polaroids.
 window.UNSORTED = [
   { src: "photos/unsorted-clock.jpg", city: "berlin" },
-  { src: "photos/unsorted-clock-2.jpg", city: "berlin", guess: "another platform clock" },
   { src: "photos/unsorted-beret.jpg", city: "berlin", guess: "red riveted arch: Alexanderplatz U2?" },
 ];
 

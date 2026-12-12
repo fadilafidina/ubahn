@@ -332,7 +332,21 @@ function placeCard(force) {
     const set = () => { im.closest(".pola")?.classList.toggle("wide", im.naturalWidth > im.naturalHeight * 1.1); };
     if (im.complete && im.naturalWidth) set(); else if (!im._w) { im._w = 1; im.addEventListener("load", () => { set(); placeCard(true); }, { once: true }); }
   });
-  const slots = [...shots.children].reduce((a, p) => a + (p.classList.contains("wide") ? 2 : 1), 0), rows2 = Math.ceil(slots / 3);
+  // count real rows: a wide photo takes two of the three columns, so two wide ones never share a row
+  let rows2 = 0, used = 3;
+  [...shots.children].forEach(p => { const w = p.classList.contains("wide") ? 2 : 1; if (used + w > 3) { rows2++; used = 0; } used += w; });
+  rows2 = Math.max(1, rows2);
+  // all landscape: two per row, each at its 4:3 shape
+  const kids = [...shots.children], pairs = kids.length > 1 && kids.every(p => p.classList.contains("wide"));
+  shots.classList.toggle("pairs", pairs);
+  if (pairs) {
+    shots.style.width = "";
+    const r = Math.ceil(kids.length / 2), cw2 = (shots.clientWidth - 12) / 2, nat = (cw2 - 12) * .75 + 12;
+    const h = B.width < 700 ? nat : Math.max(60, Math.min(nat, (room - (r - 1) * 12) / r));
+    shots.style.gridAutoRows = h + "px";
+    if (h < nat) { shots.style.width = ((h - 12) / .75 + 12) * 2 + 12 + "px"; shots.style.marginInline = "auto"; }
+    return;
+  }
   // rows never taller than a 3:4 photo in one column, so portraits keep their shape
   // and if the card is short on room, the whole grid gets narrower instead of the photos getting squashed
   shots.style.width = "";

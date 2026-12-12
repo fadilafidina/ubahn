@@ -504,3 +504,7 @@ html{scroll-snap-type:y mandatory}
 /* "+3" on the last card photo when there are more */
 .shots .ph{position:relative}
 .shots .more{position:absolute;inset:0;display:grid;place-items:center;background:rgba(30,25,20,.45);color:#fff;font-family:var(--hand);font-size:34px;pointer-events:none}
+
+/* a card where every photo is landscape: two across */
+.board .cards .scard .shots.pairs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.board .cards .scard .shots.pairs .pola.wide{grid-column:auto}

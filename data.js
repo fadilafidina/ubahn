@@ -202,7 +202,7 @@ window.NOTES = {
   "berlin/samariter": { photos: ["photos/samariter-1.jpg", "photos/samariter-2.jpg", "photos/samariter-3.jpg"] },
   "berlin/tempelhof": { note: "Went out to Tempelhof Park and it was so eerie and mystical, full of birds against the grey skies.", photos: ["photos/tempelhof-1.jpg", "photos/tempelhof-2.jpg"] },
   "berlin/suedkreuz": { note: "This was our transit station between Leipzig and Berlin! It has fun lifts.", photos: ["photos/suedkreuz-1.jpg", "photos/suedkreuz-2.jpg", "photos/suedkreuz-3.jpg", "photos/suedkreuz-4.jpg", "photos/suedkreuz-5.jpg"] },
-  "berlin/ostbahnhof": { note: "Near the water, and met work locals here! The station was eerie at night." },
+  "berlin/ostbahnhof": { note: "Near the water, and met work locals here! The station was eerie at night.", photos: ["photos/ostbahnhof-1.jpg", "photos/ostbahnhof-2.jpg", "photos/ostbahnhof-3.jpg", "photos/ostbahnhof-4.jpg"] },
   "berlin/frankfurterallee": { note: "Simple transit station, not memorable." },
   "berlin/landsberger": { note: "Next to the accommodation, near the conference." },
   "berlin/brandenburger": { note: "It was worth seeing in daylight and at night." }

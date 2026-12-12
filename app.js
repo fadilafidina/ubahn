@@ -317,17 +317,35 @@ function setProgress(p) {
 }
 // camera: frame the hop being ridden (previous stop to next stop), centred on the rider
 let follow_on = true;
-function follow(k, f) {
-  if (!follow_on || !vb) return;
-  const n = ride.stops.length - 1, a = ride.stops[Math.max(0, k)], b = ride.stops[Math.min(n, k + 1)];
-  const pts = ride.seq.slice(a, b + 1).map(s => xy[s.id]);
+// Follow camera. It frames the whole trip in progress (from where the ride started to the stop it is heading for),
+// so nothing changes shape when the rider passes or reaches a station, and it glides towards that framing
+// with exponential smoothing instead of snapping.
+let camGoal = null, camRaf = 0, camT = 0;
+function follow(k) {
+  if (!follow_on || !ride) return;
+  const n = ride.stops.length - 1, [lo, hi] = ride.span || [k, k + 1];
+  const a = ride.stops[Math.max(0, Math.min(n, lo))], b = ride.stops[Math.max(0, Math.min(n, hi))];
+  const pts = ride.seq.slice(Math.min(a, b), Math.max(a, b) + 1).map(s => xy[s.id]);
   const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
   const r = svg.getBoundingClientRect(), asp = (r.height || 1) / (r.width || 1);
   let w = Math.max(Math.max(...xs) - Math.min(...xs), (Math.max(...ys) - Math.min(...ys)) / asp, 260) * 1.35 + 160;
   w = Math.min(w, 3200);
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2 * .35 + ride.pos[0] * .65, cy = (Math.min(...ys) + Math.max(...ys)) / 2 * .35 + ride.pos[1] * .65;
-  vb = { x: cx - w / 2, y: cy - w * asp / 2, w, h: w * asp };
-  draw();
+  camGoal = { cx, cy, w, asp };
+  if (!vb || calm.matches) { setCam(camGoal); return; }
+  if (!camRaf) { camT = 0; camRaf = requestAnimationFrame(camStep); }
+}
+function setCam(g) { vb = { x: g.cx - g.w / 2, y: g.cy - g.w * g.asp / 2, w: g.w, h: g.w * g.asp }; draw(); }
+function camStep(now) {
+  const dt = camT ? Math.min(now - camT, 64) : 16; camT = now;
+  if (!camGoal || !follow_on) { camRaf = 0; return; }
+  const g = camGoal, k = 1 - Math.exp(-dt / 260);
+  const cw = vb.w, ccx = vb.x + vb.w / 2, ccy = vb.y + vb.h / 2;
+  const w = Math.exp(Math.log(cw) + (Math.log(g.w) - Math.log(cw)) * k);
+  const cx = ccx + (g.cx - ccx) * k, cy = ccy + (g.cy - ccy) * k;
+  const done = Math.abs(g.cx - cx) < .3 && Math.abs(g.cy - cy) < .3 && Math.abs(g.w / w - 1) < .001;
+  setCam(done ? g : { cx, cy, w, asp: g.asp });
+  camRaf = done ? 0 : requestAnimationFrame(camStep);
 }
 function startRide() {
   const d = cityDays().find(x => x.id === day);
@@ -351,9 +369,10 @@ function goToStop(k) {
   if (!ride) return;
   cancelAnimationFrame(tween);
   const from = lastP, to = k, dist = Math.abs(to - from);
+  ride.span = [Math.floor(Math.min(from, to)), Math.ceil(Math.max(from, to))];
   if (calm.matches || !dist) { setProgress(to); return; }
-  const dur = Math.min(700 + dist * 500, 2600), t0 = performance.now();
-  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const dur = Math.min(900 + dist * 550, 3000), t0 = performance.now();
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; // ease in and out (cubic)
   const step = now => {
     const t = Math.min((now - t0) / dur, 1);
     setProgress(from + (to - from) * ease(t));

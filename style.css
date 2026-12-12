@@ -479,3 +479,10 @@ html{scroll-snap-type:y mandatory}
 #lb.single .lbprev,#lb.single .lbnext{display:none}
 .scard .shots .pola,.polas .pola,#dlg .pola{cursor:zoom-in}
 @media(max-width:700px){.lbprev,.lbnext{top:auto;bottom:18px;translate:none}.lbprev{left:calc(50% - 56px)}.lbnext{right:calc(50% - 56px)}#lbimg{max-width:100vw;max-height:calc(100dvh - 150px)}}
+
+/* the handwriting font only comes in one thin weight: thicken it with a soft stroke everywhere it's used */
+.sticky p,.maptools .hint,.pad .blurb,.daytitle,.pola .cap,.pola .meta,.card .when,.card .note,
+.scard .nt,.scard .tag,.sub,.ticket i,.overview p,.fact b,.credit,.kicker,.scrollcue,.minipola i,.tophotos span{
+  -webkit-text-stroke:.035em currentColor;paint-order:stroke fill}
+.scard .nt,.card .note,.sub,.kicker,.pola .cap,.minipola i,.fact b,.daytitle,.maptools .hint{color:#2f2a25}
+.nohand{-webkit-text-stroke:0}

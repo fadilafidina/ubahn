@@ -459,3 +459,6 @@ html{scroll-snap-type:y mandatory}
   .stations{min-height:100dvh}
 }
 .board .cards .scard .shots .pola.wide{grid-column:span 2}
+/* never crop a card photo: any leftover space just reads as a wider polaroid border */
+.board .cards .scard .shots .ph{background:transparent}
+.board .cards .scard .shots .ph img{object-fit:contain}

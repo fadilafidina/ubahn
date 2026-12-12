@@ -183,7 +183,7 @@ window.DAYS = [
 
 // Notes and photos per station: "city/id": { note, photos: ["photos/file.jpg", ...] }
 window.NOTES = {
-  "berlin/koch": { note: "Easy transit station from Checkpoint Charlie." },
+  "berlin/koch": { note: "Easy transit station from Checkpoint Charlie.", photos: ["photos/koch-1.jpg", "photos/koch-2.jpg"] },
   "berlin/rosenthaler": { note: "Uranium pink tiles, how cool!", photos: ["photos/rosenthaler-1.jpg", "photos/rosenthaler-2.jpg", "photos/rosenthaler-4.jpg"] },
   "berlin/kloster": { note: "Lots of reverence to the history of transportation in Berlin.", photos: ["photos/kloster-1.jpg", "photos/kloster-2.jpg", "photos/kloster-3.jpg", "photos/kloster-4.jpg", "photos/kloster-5.jpg", "photos/kloster-6.jpg", "photos/kloster-7.jpg", "photos/kloster-8.jpg"] },
   "berlin/maerkisches": { note: "Absolutely no poles on the platform, the ceiling is just one large dome!", photos: ["photos/maerkisches-1.jpg", "photos/maerkisches-2.jpg"] },

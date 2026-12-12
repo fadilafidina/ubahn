@@ -494,3 +494,9 @@ html{scroll-snap-type:y mandatory}
 .cardx{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(43,39,35,.25);background:transparent;color:var(--ink);font:400 15px var(--mono);cursor:pointer;display:grid;place-items:center;z-index:3}
 .cardx:hover{background:rgba(43,39,35,.07)}
 .polas .trinket{z-index:40}
+.board .cards .scard .shots .pola{overflow:hidden}
+.board .cards .scard .shots .ph{overflow:hidden}
+.board .cards .scard .shots .ph img{max-height:100%}
+.board .cards .scard h3{cursor:default}
+
+#map text.num{font-family:var(--hand)!important;font-weight:400!important;-webkit-text-stroke:.04em #fff;paint-order:stroke fill}

@@ -213,12 +213,12 @@ function render() {
       // a round sticker: white rim, pastel fill in the line's colour, a soft shadow, a big readable number
       if (id === hereId) g.appendChild(el("circle", { class: "halo", cx: x, cy: y, r: 31 * u, fill: pastel(col, .35), opacity: .5 }));
       const st = el("g", { class: "ring", filter: "url(#stk)" });
-      st.append(el("circle", { cx: x, cy: y, r: 21 * u, fill: "#fffdf8" }), el("circle", { cx: x, cy: y, r: 17.5 * u, fill: pastel(col, .35) }));
+      st.append(el("circle", { cx: x, cy: y, r: 21 * u, fill: "#fffdf8" }), el("circle", { cx: x, cy: y, r: 17.5 * u, fill: col }));
       g.appendChild(st);
       if (order[id]) {
-        const t = el("text", { class: "num", x, y: y + 9 * u, "text-anchor": "middle", "stroke-width": 0 });
-        // set on style so the page's general .num rule can't shrink it
-        t.style.fontSize = 26 * u + "px"; t.style.fill = "#2b2723"; t.textContent = order[id]; g.appendChild(t);
+        // handwritten number, white on the line's own colour, centred both ways
+        const t = el("text", { class: "num", x, y: y + 1.5 * u, "text-anchor": "middle", "dominant-baseline": "central", "stroke-width": 0 });
+        t.style.fontSize = 34 * u + "px"; t.style.fill = "#fff"; t.textContent = order[id]; g.appendChild(t);
       }
     } else {
       // stations you only rolled through: a tiny pearl on the line
@@ -472,8 +472,12 @@ function goToStop(k) {
   };
   tween = requestAnimationFrame(step);
 }
+// clicking a station rides to it and shows its card, switching day if it's on another day; no separate pop-up
 function stationClick(id) {
-  if (ride) { const k = ride.stops.findIndex(i => ride.seq[i].id === id && !ride.seq[i].stop.pass); if (k >= 0) { goToStop(k); return; } }
+  const go = () => { if (!ride) return false; const k = ride.stops.findIndex(i => ride.seq[i].id === id && !ride.seq[i].stop.pass); if (k < 0) return false; goToStop(k); return true; };
+  if (go()) return;
+  const d = cityDays().find(d => d.stops.map(norm).some(s => s.id === id && !s.pass));
+  if (d) { setDay(d.id); setTimeout(go, 60); return; }
   openCard(id);
 }
 
@@ -725,7 +729,7 @@ document.addEventListener("click", e => {
     const list = [...p.parentElement.querySelectorAll(".ph img")].map(i => i.getAttribute("src"));
     openLb(list.includes(src) ? list : [src], src, p.querySelector(".cap")?.textContent || ""); return;
   }
-  const o = e.target.closest("[data-open]"); if (o) { openCard(o.dataset.open); return; }
+  const o = e.target.closest("[data-open]"); if (o) { if (!o.closest("#cards")) openCard(o.dataset.open); return; }
   const s = e.target.closest(".polas .pola"); if (!s || s._moved > 4) return;
   if (s.dataset.u) { const u = window.UNSORTED[+s.dataset.u]; $("#cardbody").innerHTML = `<p class="note">Where was this?</p><p class="when">${esc(u.guess || "Not matched to a station yet.")}</p><div class="pola" style="--r:-1deg"><div class="ph has" style="aspect-ratio:auto"><img src="${esc(u.src)}" alt=""></div></div>`; $("#dlg").showModal(); return; }
   openCard(s.dataset.id);

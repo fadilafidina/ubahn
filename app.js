@@ -338,7 +338,7 @@ function placeCard(force) {
   shots.style.width = "";
   const colW = (shots.clientWidth - 24) / 3, natural = (colW - 12) / .75 + 12;
   const phone = B.width < 700;
-  const rowH = phone ? natural : Math.max(90, Math.min(natural, (room - (rows2 - 1) * 12) / rows2));
+  const rowH = phone ? natural : Math.max(60, Math.min(natural, (room - (rows2 - 1) * 12) / rows2));
   shots.style.gridAutoRows = rowH + "px";
   if (rowH < natural) { const cw = (rowH - 12) * .75 + 12; shots.style.width = cw * 3 + 24 + "px"; shots.style.marginInline = "auto"; }
 }
@@ -483,8 +483,9 @@ function stationClick(id) {
 
 // ---------- notepad + stop cards ----------
 function shotsHTML(id, list) {
-  const ph = list.length ? list : [null];
-  return ph.map((p, i) => `<button class="pola" data-open="${esc(id)}" style="--r:${[-2.5, 2, -1, 3][i % 4]}deg"><span class="tape ${["", "b", "c"][i % 3]}"></span><div class="ph${p ? " has" : ""}">${p ? `<img src="${esc(p)}" alt="" loading="lazy">` : "photo goes here"}</div></button>`).join("");
+  // the card shows six at most; the rest are in the big photo viewer
+  const all = list.length ? list : [null], ph = all.slice(0, 6), extra = all.length - ph.length;
+  return ph.map((p, i) => `<button class="pola" data-open="${esc(id)}" style="--r:${[-2.5, 2, -1, 3][i % 4]}deg"><span class="tape ${["", "b", "c"][i % 3]}"></span><div class="ph${p ? " has" : ""}">${p ? `<img src="${esc(p)}" alt="" loading="lazy">` : "photo goes here"}${extra && i === ph.length - 1 ? `<span class="more">+${extra}</span>` : ""}</div></button>`).join("");
 }
 function renderPad() {
   const ds = cityDays(), sel = selDays();

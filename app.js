@@ -640,7 +640,17 @@ function draggable(n, key) {
   });
 }
 document.querySelectorAll(".piece").forEach(p => draggable(p, "piece:" + p.dataset.piece));
-$("#tidy").addEventListener("click", () => { pos = {}; savePos(); document.querySelectorAll("[data-key]").forEach(n => applyPos(n, n.dataset.key)); });
+// Tidy up: everything glides back home instead of jumping.
+$("#tidy").addEventListener("click", () => {
+  document.body.classList.add("tidying");
+  requestAnimationFrame(() => { pos = {}; savePos(); document.querySelectorAll("[data-key]").forEach(n => applyPos(n, n.dataset.key)); });
+  clearTimeout(window._tidyT); window._tidyT = setTimeout(() => document.body.classList.remove("tidying"), 1300);
+});
+// Polaroids drift up into focus as they scroll into view.
+const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("seen"); seen.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+new MutationObserver(() => document.querySelectorAll(".polas .pola:not(.seen),.stations-head:not(.seen),.desk .piece:not(.seen),.hero:not(.seen)").forEach(n => seen.observe(n)))
+  .observe(document.body, { childList: true, subtree: true });
+document.querySelectorAll(".stations-head,.desk .piece,.hero").forEach(n => seen.observe(n));
 
 $("#tk")?.remove();
 mapStickers();

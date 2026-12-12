@@ -179,7 +179,7 @@ window.DAYS = [
 // Notes and photos per station: "city/id": { note, photos: ["photos/file.jpg", ...] }
 window.NOTES = {
   "berlin/koch": { note: "Checkpoint Charlie." },
-  "berlin/rosenthaler": { note: "U8. Uranium green.", photos: ["photos/rosenthaler-1.jpg", "photos/rosenthaler-2.jpg", "photos/rosenthaler-3.jpg", "photos/rosenthaler-4.jpg"] },
+  "berlin/rosenthaler": { note: "U8. Uranium pink tiles.", photos: ["photos/rosenthaler-1.jpg", "photos/rosenthaler-2.jpg", "photos/rosenthaler-3.jpg", "photos/rosenthaler-4.jpg"] },
   "berlin/kloster": { note: "The train thing at the end!" },
   "berlin/maerkisches": { note: "No poles!", photos: ["photos/maerkisches-1.jpg"] },
   "berlin/bernauer": { note: "Ghost station.", photos: ["photos/bernauer-1.jpg"] },
@@ -229,7 +229,7 @@ window.FACTS = {
   "berlin/bundestag": "Opened in 2009 on the 'U55', a tiny three-stop shuttle that was nicknamed the most expensive short line in Germany. It joined the U5 in 2020.",
   "berlin/museumsinsel": "Berlin's newest U-Bahn station, opened in 2021. The starry ceiling by architect Max Dudler is inspired by Schinkel's famous stage set for The Magic Flute.",
   "berlin/rosalux": "Opened in 1913 as Schönhauser Tor and renamed several times since; it has carried Rosa Luxemburg's name since 1978.",
-  "berlin/rosenthaler": "A U8 ghost station from 1961 to 1990, when West Berlin trains passed through without stopping. The glowing orange glaze of the period's tiles was often coloured with uranium oxide.",
+  "berlin/rosenthaler": "A U8 ghost station from 1961 to 1990, when West Berlin trains passed through without stopping. Its salmon pink tiles have that glowy glaze of the era, and glazes like it were often coloured with uranium oxide.",
   "berlin/kloster": "Opened in 1913 on the line to Alexanderplatz. The old carriage at the end of the platform is a nod to the line's early days.",
   "berlin/maerkisches": "Opened in 1913 as Inselbrücke and renamed in 1935 after the city museum upstairs.",
   "berlin/bernauer": "The Berlin Wall ran right along Bernauer Straße. The station was a ghost station from 1961 to 1990, its East Berlin entrances bricked up.",

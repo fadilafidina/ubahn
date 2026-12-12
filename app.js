@@ -336,8 +336,9 @@ function placeCard(force) {
   let rows2 = 0, used = 3;
   [...shots.children].forEach(p => { const w = p.classList.contains("wide") ? 2 : 1; if (used + w > 3) { rows2++; used = 0; } used += w; });
   rows2 = Math.max(1, rows2);
-  // all landscape: two per row, each at its 4:3 shape
-  const kids = [...shots.children], pairs = kids.length > 1 && kids.every(p => p.classList.contains("wide"));
+  // mostly landscape: two per row, each cell at a 4:3 shape (portraits sit inside it, uncropped)
+  const kids = [...shots.children], wides = kids.filter(p => p.classList.contains("wide")).length;
+  const pairs = kids.length > 1 && wides * 2 >= kids.length;
   shots.classList.toggle("pairs", pairs);
   if (pairs) {
     shots.style.width = "";

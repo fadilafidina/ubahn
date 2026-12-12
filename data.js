@@ -196,7 +196,7 @@ window.NOTES = {
   "berlin/alex": { photos: ["photos/alex-1.jpg", "photos/alex-2.jpg", "photos/alex-3.jpg", "photos/alex-4.jpg", "photos/alex-5.jpg", "photos/alex-7.jpg"] },
   "berlin/bundestag": { photos: ["photos/bundestag-1.jpg", "photos/bundestag-2.jpg", "photos/bundestag-3.jpg"] },
   "berlin/nordbahnhof": { note: "The Christmas S-Bahn (Weihnachtszug) was in!", photos: ["photos/nordbahnhof-1.jpg", "photos/nordbahnhof-2.jpg", "photos/nordbahnhof-3.jpg"] },
-  "berlin/museumsinsel": { note: "The starry blue ceiling.", photos: ["photos/museumsinsel-1.jpg", "photos/museumsinsel-2.jpg"] },
+  "berlin/museumsinsel": { note: "The starry blue ceiling.", photos: ["photos/museumsinsel-1.jpg", "photos/museumsinsel-2.jpg", "photos/museumsinsel-3.jpg"] },
   "berlin/dahlemdorf": { note: "The wooden bench people.", photos: ["photos/dahlemdorf-1.jpg"] },
   "berlin/tempelhof": { photos: ["photos/tempelhof-1.jpg", "photos/tempelhof-2.jpg"] }
 };
@@ -206,7 +206,6 @@ window.UNSORTED = [
   { src: "photos/unsorted-clock.jpg", city: "berlin" },
   { src: "photos/unsorted-clock-2.jpg", city: "berlin", guess: "another platform clock" },
   { src: "photos/unsorted-beret.jpg", city: "berlin", guess: "red riveted arch: Alexanderplatz U2?" },
-  { src: "photos/unsorted-hat.jpg", city: "berlin" },
   { src: "photos/unsorted-bear.jpg", city: "berlin", guess: "the Buddy Bear with the U-Bahn map on it" }
 ];
 

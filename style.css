@@ -294,3 +294,11 @@ h1,.scard h3,.stations h2{font-weight:500}
   .board .maptools .hint{display:none}
 }
 .desk{padding-top:40px;min-height:520px}
+
+/* station stickers */
+#map text.num{font-family:var(--hand);font-weight:400}
+#map .st .ring{transition:transform .2s;transform-box:fill-box;transform-origin:center}
+#map .st:hover .ring,#map .st:focus .ring{transform:scale(1.15)}
+#map .halo{transform-box:fill-box;transform-origin:center;animation:halo 2.4s ease-in-out infinite}
+@keyframes halo{50%{transform:scale(1.25);opacity:.1}}
+@media(prefers-reduced-motion:reduce){#map .halo{animation:none}}

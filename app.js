@@ -112,6 +112,7 @@ function setupCity() {
   }
   buildGraph();
   svg.innerHTML = "";
+  svg.innerHTML = `<defs><filter id="stk" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy=".8" stdDeviation="1" flood-color="#5a4020" flood-opacity=".35"/></filter></defs>`;
   svg.append(el("g", { id: "legs" }), el("g", { id: "dyn" }), el("g", { id: "walker" }));
 }
 function drawLegs() {
@@ -164,20 +165,24 @@ function render() {
     const col = linesOf(id)[0]?.c || INK;
     if (v) {
       g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", name); g.dataset.id = id;
-      if (id === hereId) g.appendChild(el("circle", { cx: x, cy: y, r: 19 * u, fill: "none", stroke: INK, "stroke-width": 1.2 * u, "stroke-dasharray": `${3 * u} ${3 * u}` }));
-      const c = circle(x, y, 22 * u, { stroke: INK, strokeWidth: 2 * u, fill: col, fillStyle: "solid", roughness: .9, seed: id.length * 31 });
-      c.setAttribute("class", "ring"); g.appendChild(c);
+      // a little round sticker: white rim, the line's colour inside, a soft shadow and a shine
+      if (id === hereId) g.appendChild(el("circle", { class: "halo", cx: x, cy: y, r: 23 * u, fill: col, opacity: .22 }));
+      const st = el("g", { class: "ring", filter: "url(#stk)" });
+      st.append(el("circle", { cx: x, cy: y, r: 16 * u, fill: "#fffdf8" }), el("circle", { cx: x, cy: y, r: 12.5 * u, fill: col }),
+        el("ellipse", { cx: x - 4.5 * u, cy: y - 5.5 * u, rx: 4.5 * u, ry: 2.4 * u, fill: "#fff", opacity: .4, transform: `rotate(-30 ${x - 4.5 * u} ${y - 5.5 * u})` }));
+      g.appendChild(st);
       if (order[id]) {
-        const t = el("text", { x, y: y + 5 * u, "text-anchor": "middle", "font-size": 13 * u, "font-weight": 700, "stroke-width": 0 });
+        const t = el("text", { class: "num", x, y: y + 5.6 * u, "text-anchor": "middle", "font-size": 17 * u, "stroke-width": 0 });
         t.style.fill = col === "#e8c300" ? "#1d1c1a" : "#fff"; t.textContent = order[id]; g.appendChild(t);
       }
     } else {
-      g.appendChild(el("circle", { cx: x, cy: y, r: 3.6 * u, fill: PAPER, stroke: INK, "stroke-width": 1.3 * u }));
+      // stations you only rolled through: a tiny pearl on the line
+      g.appendChild(el("circle", { cx: x, cy: y, r: 3.6 * u, fill: "#fffdf8", stroke: col, "stroke-width": 1.6 * u }));
     }
-    if (v) labels.push({ g, x, y, name, v, fs: (v ? 19 : 14) * u, off: (v ? 14 : 7) * u, pri: (id === hereId ? -1 : 0) + (today.has(id) ? 0 : 2) + (v ? 0 : 4) });
+    if (v) labels.push({ g, x, y, name, v, fs: (v ? 19 : 14) * u, off: (v ? 20 : 7) * u, pri: (id === hereId ? -1 : 0) + (today.has(id) ? 0 : 2) + (v ? 0 : 4) });
     dyn.appendChild(g);
   }
-  const placed = [...routeAll].map(id => { const [x, y] = xy[id], rr = (visited.has(id) ? 12 : 4) * u; return { x0: x - rr, x1: x + rr, y0: y - rr, y1: y + rr }; });
+  const placed = [...routeAll].map(id => { const [x, y] = xy[id], rr = (visited.has(id) ? 17 : 5) * u; return { x0: x - rr, x1: x + rr, y0: y - rr, y1: y + rr }; });
   const hit = r => placed.some(p => r.x0 < p.x1 && r.x1 > p.x0 && r.y0 < p.y1 && r.y1 > p.y0);
   for (const L of labels.sort((a, b) => a.pri - b.pri)) {
     const w = L.name.length * L.fs * .44, h = L.fs * .9, o = L.off;

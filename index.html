@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U-Bahn scrapbook</title>
+<meta name="claude:search" content="A scrapbook archive of U-Bahn stations visited on a trip to Berlin. Pick a day and press ← →: a little yellow train (or a Berlin hooded crow) rides the route stop by stop while that station's polaroids and note sit beside the map. Cut-outs from my own photos (a platform clock, a U-Bahn front, the Wittenbergplatz sign), a ticket and polaroids lie on a light scrapbook page and can be dragged around; type is a soft editorial serif.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Work+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=19">
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="86065a2c-0d8e-40ca-a9c7-3370479c94a9" data-domains="ubahn.pancakes.zip"></script>
+</head>
+<body>
+<section class="desk" id="desk">
+  <header class="hero">
+    <h1>U-Bahn<br>Archive</h1>
+    <p class="sub">Every station I stopped at in Berlin, in the order I got there.</p>
+  </header>
+
+  <!-- loose paper pieces: drag them anywhere -->
+  <div class="piece clock" data-piece="clock" style="--x:5%;--y:40px;--r:-8deg" aria-hidden="true">
+    <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#3b2a22"/><circle cx="60" cy="60" r="47" fill="#fbf7ee"/>
+      <g><path d="M60 17v10" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round" transform="rotate(0 60 60)"/><path d="M60 17v6" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round" transform="rotate(30 60 60)"/><path d="M60 17v6" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round" transform="rotate(60 60 60)"/><path d="M60 17v10" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round" transform="rotate(90 60 60)"/><path d="M60 17v6" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round" transform="rotate(120 60 60)"/><path d="M60 17v6" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round" transform="rotate(150 60 60)"/><path d="M60 17v10" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round" transform="rotate(180 60 60)"/><path d="M60 17v6" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round" transform="rotate(210 60 60)"/><path d="M60 17v6" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round" transform="rotate(240 60 60)"/><path d="M60 17v10" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round" transform="rotate(270 60 60)"/><path d="M60 17v6" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round" transform="rotate(300 60 60)"/><path d="M60 17v6" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round" transform="rotate(330 60 60)"/></g>
+      <path d="M60 60 L60 30" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/><path d="M60 60 L84 70" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="60" cy="60" r="4" fill="#1a1a1a"/><ellipse cx="44" cy="40" rx="22" ry="12" fill="#fff" opacity=".35" transform="rotate(-30 44 40)"/></svg>
+  </div>
+  <div class="piece train" data-piece="train" style="--x:77%;--y:24px;--r:6deg" aria-hidden="true">
+    <div class="cut"><img src="cutouts/train.png?v=2" alt="" draggable="false"></div>
+  </div>
+  <div class="piece roundel" data-piece="roundel" style="--x:24%;--y:300px;--r:-4deg" aria-hidden="true">
+    <div class="cut"><img src="cutouts/roundel.png?v=2" alt="" draggable="false"></div>
+  </div>
+  <div class="piece ticket" data-piece="ticket" style="--x:66%;--y:230px;--r:-11deg" aria-hidden="true">
+    <div><b>Einzelfahrschein</b><span>Berlin AB</span><i>gültig 2 Std.</i><em class="bars"></em></div>
+  </div>
+  <div class="piece sticky" data-piece="sticky" style="--x:8%;--y:250px;--r:4deg" aria-hidden="true">
+    <p>uranium<br>green!!</p>
+  </div>
+  <div class="piece tapebit" data-piece="tape1" style="--x:44%;--y:12px;--r:-14deg" aria-hidden="true"></div>
+
+  <main class="board">
+    <div class="mapcol">
+      <section class="paper mapwrap" aria-label="Map">
+        <span class="tape t1"></span>
+        <svg id="map" role="group" aria-label="Map of the routes I rode"></svg>
+        <div class="maptools">
+          <button class="btn" id="back" aria-label="Previous stop">←</button><button class="btn" id="fwd" aria-label="Next stop">→</button><span class="count" id="count" aria-live="polite"></span>
+          <span class="seg" role="group" aria-label="Who rides"><button class="btn" data-rider="train" aria-pressed="true">Train</button><button class="btn" data-rider="bird" aria-pressed="false">Crow</button></span>
+          <button class="btn" id="fit">Whole day</button>
+          <span class="hint">← → to ride · drag to look around</span>
+        </div>
+      </section>
+    </div>
+
+    <aside class="journey" aria-label="The day, stop by stop">
+      <div class="paper pad">
+        <h2 id="cityname">Berlin</h2>
+        <p class="blurb" id="blurb"></p>
+        <div class="daytabs" id="days" role="group" aria-label="Days"></div>
+        <p class="daytitle" id="daytitle"></p>
+        <p class="sample" id="samplenote" hidden>These days are a sample route. Your real list goes here.</p>
+      </div>
+      <ol class="cards" id="cards"></ol>
+      <div class="dayend">
+        <button class="btn ghost" id="prev">← Previous day</button>
+        <button class="btn ghost" id="next">Next day →</button>
+      </div>
+    </aside>
+  </main>
+</section>
+
+<section class="stations" aria-label="Photos">
+  <div class="stations-head">
+    <h2>The<br>Stations</h2>
+    <p class="sub" id="striptitle">Polaroids from Berlin. Drag them around; tap one to open it.</p>
+    <button class="btn ghost" id="tidy">Tidy up</button>
+  </div>
+  <div class="polas" id="polas"></div>
+</section>
+
+<dialog id="dlg" aria-label="Station">
+  <div class="paper card">
+    <span class="tape c"></span>
+    <button class="btn close" id="close" aria-label="Close">✕</button>
+    <div id="cardbody"></div>
+  </div>
+</dialog>
+
+<script src="data.js?v=19"></script>
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+<script src="app.js?v=19"></script>
+<p class="credit">Hooded crow photo by Proinsias Mac an Bheatha on Unsplash.</p>
+</body>
+</html>

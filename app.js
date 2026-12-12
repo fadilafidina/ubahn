@@ -236,8 +236,8 @@ svg.addEventListener("keydown", e => { const id = e.target.dataset?.id; if (id &
 // ---------- the rider: a little train or the tiled bird ----------
 // ride = { seq:[{id,line,stop}], stops:[seq index of each card], pos, dir, line }
 let ride = null, phase = 0, lastP = 0;
-let rider = "train";
-try { rider = localStorage.getItem("ubahn-rider") || "train"; } catch { }
+let rider = "bird";
+rider = "bird"; // the hooded crow is the only rider now (no train)
 function riderSprite() {
   const g = $("#walker"); if (!g) return; g.innerHTML = "";
   if (rider === "train") {

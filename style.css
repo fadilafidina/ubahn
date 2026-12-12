@@ -218,7 +218,7 @@ h1,.scard h3,.stations h2{font-weight:500}
 #back,#fwd{font-size:22px;padding-inline:16px;line-height:1}
 
 /* ---- handwriting: Dila's own font for notes, captions and scribbles (headings stay serif) ---- */
-@font-face{font-family:"Dila";src:url("fonts/dila2.otf") format("opentype");font-display:swap}
+@font-face{font-family:"Dila";src:url("fonts/dila3.otf") format("opentype");font-display:swap}
 :root{--hand:"Dila","Cormorant Garamond",cursive}
 .sticky p,.maptools .hint,.pad .blurb,.daytitle,.pola .cap,.pola .meta,.card .when,.card .note,
 .scard .no,.scard .nt,.scard .tag,.sub,.ticket i,.overview p{font-family:var(--hand);font-style:normal}

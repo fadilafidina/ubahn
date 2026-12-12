@@ -804,16 +804,17 @@ landing();
 // The handwriting font's punctuation looks off, so anything set in it is written without punctuation
 // and with plain Latin letters (Südkreuz becomes Sudkreuz, Straße becomes Strasse).
 const HAND = ".kicker,.scrollcue span,.minipola i,.sticky p,.maptools .hint,.pad .blurb,.daytitle,.pola .cap,.pola .meta,.card .when,.card .note,.scard .no,.scard .nt,.scard .tag,.sub,.ticket i,.overview p,.count,.fact b,.credit";
-const unpunct = t => t.replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2019']/g, "").replace(/[-\u2013\u2014\/]/g, " ").replace(/[.,;:!?\u2026\u00b7"\u201c\u201d()\[\]]/g, " ").replace(/ {2,}/g, " ").replace(/^ | $/gm, "");
+// the handwriting font has plain ASCII (letters, numbers, punctuation) but no accents or curly quotes: swap those for plain ones
+const unpunct = t => t.replace(/ß/g, "ss").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/…/g, "...").replace(/·/g, "-");
 function dehand(root = document.body) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n; (n = w.nextNode());) {
     if (!n.parentElement?.closest(HAND)) continue;
     const t = unpunct(n.nodeValue);
     if (t !== n.nodeValue && t.trim()) n.nodeValue = /^\s/.test(n.nodeValue) ? " " + t : t;
-    // handwriting is for plain Latin letters only: anything with numbers or symbols falls back to the serif
+    // anything the font still can't draw falls back to the serif
     const h = n.parentElement.closest(HAND);
-    if (/[^A-Za-z\s]/.test(h.textContent)) h.classList.add("nohand"); else h.classList.remove("nohand");
+    if (/[^ -~\s]/.test(h.textContent)) h.classList.add("nohand"); else h.classList.remove("nohand");
   }
 }
 new MutationObserver(() => dehand()).observe(document.body, { childList: true, subtree: true, characterData: true });

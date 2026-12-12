@@ -234,7 +234,7 @@ window.FACTS = {
   "berlin/maerkisches": "Opened in 1913 as Inselbrücke and renamed in 1935 after the city museum upstairs.",
   "berlin/bernauer": "The Berlin Wall ran right along Bernauer Straße. The station was a ghost station from 1961 to 1990, its East Berlin entrances bricked up.",
   "berlin/volta": "Opened in 1930 in Wedding, West Berlin. During division, U8 trains left it heading south and dipped under East Berlin without stopping.",
-  "berlin/franzneumann": "Opened in 1987 when the U8 was extended north. Like many 1980s stations, it was designed by Rainer G. Rümmler, who loved bold, playful tile art.",
+  "berlin/franzneumann": "Opened in 1987 when West Berlin extended the U8 north into Reinickendorf, long after the war and while the Wall still stood. Like many West Berlin stations of the 70s and 80s, it was designed by Rainer G. Rümmler, the city’s in-house U-Bahn architect, who loved bold, playful tile art.",
   "berlin/residenz": "Opened in 1987 on the U8 extension, another Rümmler station with its own illustrated theme.",
   "berlin/paracelsus": "Named after the swimming baths nearby, which are named after the Renaissance doctor Paracelsus. It was the end of the U8 from 1987 until 1994.",
   "berlin/lindauer": "One of the youngest U8 stations, opened in 1994 when the line was extended to Wittenau.",

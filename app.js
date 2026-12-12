@@ -727,15 +727,22 @@ function showLb() {
   $("#lbcap").textContent = lb.cap + (lb.list.length > 1 ? `  ${lb.i + 1} / ${lb.list.length}` : "");
   $("#lb").classList.toggle("single", lb.list.length < 2);
 }
-function openLb(list, start, cap) {
+function openLb(list, start, cap, id, own) {
   lb.list = list; lb.i = Math.max(0, list.indexOf(start)); lb.cap = cap || ""; showLb();
+  // beside the photo: the station's note and fun fact, like on its card
+  const info = $("#lbinfo"), n = id ? { ...noteFor(id), ...(own || {}) } : null, fact = own?.fact || (id && factOf(id));
+  info.hidden = !id;
+  $("#lb").classList.toggle("withinfo", !!id);
+  if (id) info.innerHTML = `<h3>${esc(cityData.stations[id][0])}</h3><div class="chips">${chips(id)}</div>
+    <p class="when">${daysAt(id).map(d => esc(d.title || "Day " + dayNum(d))).join(", ")}</p>
+    ${n.note ? `<p class="nt">${esc(n.note)}</p>` : ""}${fact ? `<div class="lbfact"><b>fun fact</b>${esc(fact)}</div>` : ""}`;
   if (!$("#lb").open) $("#lb").showModal();
 }
 const lbStep = k => { if (lb.list.length < 2) return; lb.i = (lb.i + k + lb.list.length) % lb.list.length; showLb(); };
 $("#lbprev").addEventListener("click", e => { e.stopPropagation(); lbStep(-1); });
 $("#lbnext").addEventListener("click", e => { e.stopPropagation(); lbStep(1); });
 $("#lbclose").addEventListener("click", () => $("#lb").close());
-$("#lb").addEventListener("click", e => { if (e.target.id !== "lbimg") $("#lb").close(); });
+$("#lb").addEventListener("click", e => { if (e.target.id !== "lbimg" && !e.target.closest("#lbinfo")) $("#lb").close(); });
 $("#lb").addEventListener("keydown", e => { if (e.key === "ArrowLeft") lbStep(-1); if (e.key === "ArrowRight") lbStep(1); });
 { let x0 = null; const box = $("#lb");
   box.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
@@ -751,8 +758,8 @@ document.addEventListener("click", e => {
     const src = im.getAttribute("src");
     const id = p.dataset.open || p.dataset.id || e.target.closest("#dlg")?.dataset.id;
     const own = p.closest(".shots.own");
-    if (own && id) { const s = DAYS.flatMap(d => d.stops.map(norm)).find(x => x.id === id && x.photos?.includes(src)); if (s) { openLb(s.photos, src, cityData.stations[id][0]); return; } }
-    if (id && cityData.stations[id]) { openLb(photosOf(id), src, cityData.stations[id][0]); return; }
+    if (own && id) { const s = DAYS.flatMap(d => d.stops.map(norm)).find(x => x.id === id && x.photos?.includes(src)); if (s) { openLb(s.photos, src, cityData.stations[id][0], id, s); return; } }
+    if (id && cityData.stations[id]) { openLb(photosOf(id), src, cityData.stations[id][0], id); return; }
     const list = [...p.parentElement.querySelectorAll(".ph img")].map(i => i.getAttribute("src"));
     openLb(list.includes(src) ? list : [src], src, p.querySelector(".cap")?.textContent || ""); return;
   }

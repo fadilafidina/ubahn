@@ -520,3 +520,19 @@ html{scroll-snap-type:y mandatory}
 .board .cards .scard .shots .pola:not([style*="height"]){width:120px;height:90px}
 /* phones: keep just the arrows and the stop count under the map */
 @media(max-width:700px){#walltog,#fit{display:none}}
+
+/* photo viewer: the station's note and fun fact on a paper slip beside the photo */
+.lbwrap{display:flex;align-items:center;justify-content:center;gap:28px;max-width:94vw;max-height:94dvh}
+#lbinfo{flex:none;width:320px;max-height:80dvh;overflow:auto;background:var(--paper);color:var(--ink);padding:20px 22px 18px;box-shadow:0 10px 40px rgba(0,0,0,.45);transform:rotate(1deg);cursor:default}
+#lbinfo h3{font:500 32px/1.05 var(--serif);margin:0 0 8px}
+#lbinfo .chips{margin:0 0 8px}
+#lbinfo .when{font:17px var(--hand);color:var(--soft);margin:0 0 12px}
+#lbinfo .nt{font:19px/1.5 var(--hand);-webkit-text-stroke:.03em currentColor;margin:0 0 14px}
+#lbinfo .lbfact{background:var(--paper2);padding:12px 14px;font:17px/1.38 var(--serif)}
+#lbinfo .lbfact b{display:block;font:400 17px/1 var(--hand);color:var(--soft);margin-bottom:6px;font-weight:400}
+#lb.withinfo #lbimg{max-width:calc(92vw - 360px)}
+@media(max-width:700px){
+  .lbwrap{flex-direction:column;gap:14px;max-height:none;overflow:auto;padding:70px 0 90px;height:100dvh;justify-content:flex-start}
+  #lb.withinfo #lbimg{max-width:100vw;max-height:62dvh}
+  #lbinfo{width:calc(100vw - 32px);max-height:none;overflow:visible;transform:none}
+}

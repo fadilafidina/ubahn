@@ -259,3 +259,38 @@ h1,.scard h3,.stations h2{font-weight:500}
 .trinket.grab{cursor:grabbing}
 .trinket svg{display:block;width:100%;height:auto}
 .t-star{width:44px}.t-clip{width:22px}.t-key{width:96px}.t-keys{width:84px}.t-pin{width:80px}
+
+/* ---- the map fills the whole window; the station card floats beside the rider ---- */
+.board{position:relative;display:block;width:100%;height:100vh;height:100dvh;overflow:hidden;margin:0;z-index:3}
+.board .mapcol{position:absolute;inset:0;margin:0;align-self:stretch;justify-self:stretch;height:100%}
+.board .mapwrap{position:absolute;inset:0;transform:none;padding:0;box-shadow:none;background:var(--paper)}
+.board .mapwrap .t1{display:none}
+.board #map{width:100%;height:100%;min-height:0}
+.board .maptools{position:absolute;left:16px;right:16px;bottom:14px;padding:0;pointer-events:none}
+.board .maptools>*{pointer-events:auto}
+.board .maptools .btn{box-shadow:2px 4px 10px var(--shadow)}
+.board .maptools .hint{background:rgba(251,248,241,.85);padding:2px 10px;border-radius:12px}
+.board .journey{position:absolute;inset:0;pointer-events:none;min-width:0}
+.board .journey>*{pointer-events:auto}
+.board .pad{position:absolute;top:14px;left:14px;width:min(330px,calc(100% - 28px));padding:12px 16px 10px 22px;transform:rotate(-.6deg);z-index:6}
+.board .pad h2{font-size:30px;margin:0 0 4px}
+.board .pad .blurb{display:none}
+.board .pad .daytitle{margin:6px 0 0;font-size:17px}
+.board .cards{position:absolute;left:auto;top:auto;margin:0;padding:0;width:min(360px,40vw);z-index:5;
+  transition:left .45s cubic-bezier(.22,.8,.3,1),top .45s cubic-bezier(.22,.8,.3,1)}
+.board .cards .scard.on{background:var(--paper);padding:16px 18px 18px;box-shadow:5px 10px 26px var(--shadow);max-height:calc(100dvh - 120px);overflow:auto;transform:rotate(.6deg)}
+.board .cards .scard h3{font-size:clamp(30px,3.2vw,44px)}
+.board .cards .scard .shots .pola{width:min(150px,46%)}
+.board .cards .scard .shots .pola:only-child{width:min(220px,80%)}
+.board .cards.overview{right:14px;top:14px;bottom:70px;width:min(380px,44vw);overflow:auto;background:var(--paper);padding:16px 18px;box-shadow:5px 10px 26px var(--shadow)}
+.board .cards.overview .scard{margin:0 0 22px}
+.board .dayend{display:none}
+@media(max-width:700px){
+  .board .pad{width:calc(100% - 28px)}
+  .board .pad h2{display:none}
+  .board .cards{width:calc(100% - 32px)}
+  .board .cards .scard.on{max-height:38dvh}
+  .board .cards.overview{left:14px;right:14px;top:auto;width:auto;max-height:40dvh}
+  .board .maptools .hint{display:none}
+}
+.desk{padding-top:40px;min-height:520px}

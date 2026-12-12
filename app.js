@@ -256,7 +256,26 @@ function riderSprite() {
   }
 }
 let moving = 0;
+// The station card floats beside the rider (never on top of it), on whichever side has room.
+let cardSide = 1;
+function placeCard() {
+  const c = $("#cards"), board = $(".board");
+  if (!c || !board) return;
+  if (c.classList.contains("overview") || !ride || !vb) { c.style.left = c.style.top = ""; return; }
+  const B = board.getBoundingClientRect(), R = svg.getBoundingClientRect();
+  const sx = R.left - B.left + (ride.pos[0] - vb.x) / vb.w * R.width, sy = R.top - B.top + (ride.pos[1] - vb.y) / vb.h * R.height;
+  const tools = $(".maptools"), cw = c.offsetWidth, ch = c.offsetHeight, m = 16, gap = 84, bottom = (tools ? tools.getBoundingClientRect().top - B.top : B.height - 60) - 10;
+  if (B.width < 700) { c.style.left = m + "px"; c.style.top = Math.max(m, bottom - ch) + "px"; return; }
+  const fits = side => side > 0 ? sx + gap + cw <= B.width - m : sx - gap - cw >= m;
+  if (!fits(cardSide) && fits(-cardSide)) cardSide = -cardSide;
+  let x = cardSide > 0 ? sx + gap : sx - gap - cw;
+  x = Math.max(m, Math.min(B.width - m - cw, x));
+  const y = Math.max(m, Math.min(bottom - ch, sy - ch * .35));
+  c.style.left = x.toFixed(1) + "px"; c.style.top = y.toFixed(1) + "px";
+}
+addEventListener("resize", () => placeCard());
 function placeWalker() {
+  placeCard();
   const g = $("#walker"); if (!g) return;
   if (!ride) { g.style.display = "none"; return; }
   g.style.display = "";
@@ -331,7 +350,8 @@ function follow(k) {
   let w = Math.max(Math.max(...xs) - Math.min(...xs), (Math.max(...ys) - Math.min(...ys)) / asp, 260) * 1.35 + 160;
   w = Math.min(w, 3200);
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2 * .35 + ride.pos[0] * .65, cy = (Math.min(...ys) + Math.max(...ys)) / 2 * .35 + ride.pos[1] * .65;
-  camGoal = { cx, cy, w, asp };
+  // on phones the day tabs sit at the top and the card at the bottom: keep the rider in the open band between them
+  camGoal = r.width < 700 ? { cx: ride.pos[0], cy: ride.pos[1] + w * asp * .16, w, asp } : { cx, cy, w, asp };
   if (!vb || calm.matches) { setCam(camGoal); return; }
   if (!camRaf) { camT = 0; camRaf = requestAnimationFrame(camStep); }
 }

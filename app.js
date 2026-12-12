@@ -322,40 +322,44 @@ function placeCard(force) {
   c.style.left = c.style.top = "";
   const on = c.querySelector(".scard.on"), shots = on?.querySelector(".shots");
   if (!shots) return;
-  // three photos across; rows shrink so the whole card fits on screen
-  const n = shots.children.length, rows = Math.ceil(n / 3), B = board.getBoundingClientRect();
-  shots.style.gridAutoRows = "";
+  // justified rows: every photo at its real shape, each row filling the width at one height,
+  // and on desktop the whole set shrinks just enough for the card to fit on screen
+  const B = board.getBoundingClientRect(), phone = B.width < 700;
+  const kids = [...shots.children], G = 6, F = 3; // gap between photos, white edge around each
+  kids.forEach(p => { p.style.width = p.style.height = ""; });
   const maxH = parseFloat(getComputedStyle(on).maxHeight) || B.height * .8;
-  const head = on.scrollHeight - shots.offsetHeight, room = maxH - head - 48;
-  // landscape photos take two columns so nothing gets cropped into a thin strip
-  shots.querySelectorAll("img").forEach(im => {
-    const set = () => { im.closest(".pola")?.classList.toggle("wide", im.naturalWidth > im.naturalHeight * 1.1); };
-    if (im.complete && im.naturalWidth) set(); else if (!im._w) { im._w = 1; im.addEventListener("load", () => { set(); placeCard(true); }, { once: true }); }
+  const head = on.scrollHeight - shots.offsetHeight, room = maxH - head - 40;
+  if (shots.clientWidth < 60) { kids.forEach(p => { p.style.width = p.style.height = ""; }); requestAnimationFrame(() => placeCard(true)); return; } // not laid out yet
+  const W = shots.clientWidth - 2; // a little slack so rounding never pushes a photo onto the next row
+  const asp = kids.map(p => {
+    const im = p.querySelector("img");
+    if (!im) return 4 / 3;
+    if (!(im.complete && im.naturalWidth) && !im._w) { im._w = 1; im.addEventListener("load", () => placeCard(true), { once: true }); }
+    return im.naturalWidth ? im.naturalWidth / im.naturalHeight : .75;
   });
-  // count real rows: a wide photo takes two of the three columns, so two wide ones never share a row
-  let rows2 = 0, used = 3;
-  [...shots.children].forEach(p => { const w = p.classList.contains("wide") ? 2 : 1; if (used + w > 3) { rows2++; used = 0; } used += w; });
-  rows2 = Math.max(1, rows2);
-  // mostly landscape: two per row, each cell at a 4:3 shape (portraits sit inside it, uncropped)
-  const kids = [...shots.children], wides = kids.filter(p => p.classList.contains("wide")).length;
-  const pairs = kids.length > 1 && wides * 2 >= kids.length;
-  shots.classList.toggle("pairs", pairs);
-  if (pairs) {
-    shots.style.width = "";
-    const r = Math.ceil(kids.length / 2), cw2 = (shots.clientWidth - 12) / 2, nat = (cw2 - 12) * .75 + 12;
-    const h = B.width < 700 ? nat : Math.max(60, Math.min(nat, (room - (r - 1) * 12) / r));
-    shots.style.gridAutoRows = h + "px";
-    if (h < nat) { shots.style.width = ((h - 12) / .75 + 12) * 2 + 12 + "px"; shots.style.marginInline = "auto"; }
-    return;
+  // greedy rows for a target height; a row closes once its fitted height drops to the target
+  const build = t => {
+    const rows = []; let cur = [];
+    const fit = r => (W - G * (r.length - 1) - 2 * F * r.length) / r.reduce((s, i) => s + asp[i], 0);
+    kids.forEach((_, i) => { cur.push(i); if (fit(cur) <= t) { rows.push([cur, fit(cur)]); cur = []; } });
+    if (cur.length) rows.push([cur, Math.min(t, fit(cur))]);
+    return rows;
+  };
+  const tall = rows => rows.reduce((s, [, h]) => s + h + 2 * F, 0) + G * (rows.length - 1);
+  let best;
+  if (phone) best = { rows: build(Math.max(110, W * .38)), k: 1 };
+  else for (let t = Math.min(340, W * .7); t >= 50; t -= 4) {
+    // try many targets; scale each down to fit the room and keep the one with the most photo area
+    const rows = build(t), T = tall(rows), fixed = rows.length * 2 * F + G * (rows.length - 1);
+    const k = Math.min(1, Math.max(.1, (room - fixed) / (T - fixed)));
+    const area = rows.reduce((s, [r, h]) => s + r.reduce((q, i) => q + (h * k) ** 2 * asp[i], 0), 0);
+    if (!best || area > best.area) best = { rows, k, area };
   }
-  // rows never taller than a 3:4 photo in one column, so portraits keep their shape
-  // and if the card is short on room, the whole grid gets narrower instead of the photos getting squashed
-  shots.style.width = "";
-  const colW = (shots.clientWidth - 24) / 3, natural = (colW - 12) / .75 + 12;
-  const phone = B.width < 700;
-  const rowH = phone ? natural : Math.max(60, Math.min(natural, (room - (rows2 - 1) * 12) / rows2));
-  shots.style.gridAutoRows = rowH + "px";
-  if (rowH < natural) { const cw = (rowH - 12) * .75 + 12; shots.style.width = cw * 3 + 24 + "px"; shots.style.marginInline = "auto"; }
+  best.rows.forEach(([r, h]) => r.forEach(i => {
+    const hh = Math.floor(h * best.k * 10) / 10;
+    kids[i].style.height = hh + 2 * F + "px";
+    kids[i].style.width = Math.floor(hh * asp[i] * 10) / 10 + 2 * F + "px";
+  }));
 }
 addEventListener("resize", () => placeCard(true));
 function placeWalker() {
@@ -412,6 +416,7 @@ function setProgress(p) {
   if (near !== showing) {
     showing = near;
     document.querySelectorAll(".scard[data-k]").forEach(c => c.classList.toggle("on", +c.dataset.k === near));
+    placeCard(true);
     const cnt = $("#count"); if (cnt) cnt.textContent = `${near + 1} of ${ride.stops.length}`;
     $("#back").disabled = false; $("#fwd").textContent = near === ride.stops.length - 1 ? "Next day →" : "→";
   }

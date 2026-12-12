@@ -2,3 +2,4 @@
 .git
 .env.local
 .env*
+layouts-preview.html

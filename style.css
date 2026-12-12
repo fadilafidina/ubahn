@@ -508,3 +508,13 @@ html{scroll-snap-type:y mandatory}
 /* a card where every photo is landscape: two across */
 .board .cards .scard .shots.pairs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .board .cards .scard .shots.pairs .pola.wide{grid-column:auto}
+
+/* station card photos: justified rows, every photo whole at its real shape, thin white edges */
+.board .cards .scard .shots,.board .cards .scard .shots.pairs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:auto!important;margin-top:8px}
+.board .cards .scard .shots .pola,.board .cards .scard .shots .pola:only-child{flex:none;padding:3px;transform:none;box-shadow:0 1px 4px rgba(40,30,20,.16);display:block;min-height:0}
+.board .cards .scard .shots .pola .tape{display:none}
+.board .cards .scard .shots .ph{height:100%;width:100%}
+.board .cards .scard .shots .ph img{width:100%;height:100%;max-height:none;object-fit:cover}
+.board .cards .scard .shots .pola:hover{transform:translateY(-2px)}
+/* until the photos load and get measured, keep each one small instead of full size */
+.board .cards .scard .shots .pola:not([style*="height"]){width:120px;height:90px}

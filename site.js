@@ -550,9 +550,7 @@ function paperFilter(id, seed) {
     <feComposite in="shaded" in2="d" operator="arithmetic" k1="0" k2="0" k3="1" k4="0"/>
   </filter>`;
 }
-document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${paperFilter("crT", 19)}${paperFilter("crK", 7)}</svg>`);
-// the ticket gets a few big, soft creases rather than fine noise
-$("#crK").querySelectorAll("feTurbulence").forEach((t, j) => t.setAttribute("baseFrequency", j ? ".011 .014" : ".014"));
+document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${paperFilter("crT", 19)}</svg>`);
 const paperOf = id => { const f = $("#" + id); return { disp: f.querySelector("feDisplacementMap"), lights: [...f.querySelectorAll("feDiffuseLighting, feSpecularLighting")], mix: f.querySelector("feComposite:last-child") }; };
 // c = 0 flat .. 1 balled up
 function scrunch(F, c) {
@@ -583,12 +581,18 @@ const tk = $("#tk");
   tk.innerHTML = `<div class="tkfold"><div class="tkhalf top">${q("tl")}${q("tr")}</div><div class="tkhalf bot">${q("bl")}${q("br")}</div></div>`;
 }
 const tkBot = tk.querySelector(".tkhalf.bot"), tkFlaps = $$("#tk .tr, #tk .br"), tkStamps = $$("#tk .tk-stamp");
-let lastTq = -1;
+let lastTq = -1, lastQe = -1;
+const tkFold = { want: 0, c: 0 }; // click to fold the open ticket back up
 function drawTicket() {
   const sec = $("#ticket"), r = sec.getBoundingClientRect(), span = r.height - innerHeight;
   if (r.bottom < 0 || r.top > innerHeight) return;
-  const q = calm ? 1 : clamp(-r.top / span, 0, 1);
-  if (Math.abs(q - lastTq) < .0005) return; lastTq = q;
+  const qs = calm ? 1 : clamp(-r.top / span, 0, 1);
+  if (qs < .84) tkFold.want = 0; // scrolling back up takes over the folding again
+  tkFold.c = calm ? tkFold.want : tkFold.c + (tkFold.want - tkFold.c) * .12;
+  if (Math.abs(tkFold.c - tkFold.want) < .002) tkFold.c = tkFold.want;
+  // a click folds it back into the packet: the same fold as scrolling, played backwards
+  const q = qs * (1 - tkFold.c);
+  if (Math.abs(qs - lastTq) < .0005 && Math.abs(q - lastQe) < .0005) return; lastTq = qs; lastQe = q;
   const v = 1 - easeInOut(clamp((q - .06) / .34, 0, 1)); // side flap: 1 folded .. 0 open
   const h = 1 - easeInOut(clamp((q - .42) / .36, 0, 1)); // bottom half
   tkFlaps.forEach(f => { f.style.transform = `rotateY(${(-178 * v).toFixed(2)}deg)`; f.style.setProperty("--s", Math.sin(Math.PI * v * .98).toFixed(3)); });
@@ -597,38 +601,24 @@ function drawTicket() {
   const open = 1 - (v + h) / 2;
   tk.style.transform = `translate(${(25 * v).toFixed(1)}%, ${(25 * h).toFixed(1)}%) rotate(${(-8 * (1 - open)).toFixed(2)}deg) scale(${(1 + .25 * (1 - open)).toFixed(3)})`;
   tkStamps.forEach(el => el.classList.toggle("on", q > .84));
-  $("#thint").style.opacity = q > .7 ? 0 : 1;
+  tk.setAttribute("aria-pressed", String(tkFold.want === 1));
+  $("#thint").style.opacity = qs > .7 ? 0 : 1;
 }
 
 // the ticket tilts toward the cursor like a card in your hand, with light sliding across the paper
 const tilt = { x: 0, y: 0, gx: 50, gy: 30 };
-// click the ticket to crumple it into a ball; click again to smooth it out
-const crum = { want: 0, c: 0, shown: -1, F: null };
-function crumpleXf() { const c = crum.c; return c < .002 ? "" : ` rotate(${(-24 * c).toFixed(2)}deg) scale(${(1 - .5 * c).toFixed(3)})`; }
-function crumpleTicket(fold) {
-  if (lastTq < .84) crum.want = 0; // folding it back up by scrolling smooths it out first
-  crum.c = calm ? crum.want : crum.c + (crum.want - crum.c) * .14;
-  if (Math.abs(crum.c - crum.want) < .002) crum.c = crum.want;
-  if (Math.abs(crum.c - crum.shown) < .002) return; crum.shown = crum.c;
-  crum.F ||= paperOf("crK");
-  scrunch(crum.F, crum.c * .7);
-  fold.style.filter = crum.c < .002 ? "" : "url(#crK) drop-shadow(0 30px 40px rgba(0,0,0,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.4))";
-  tk.setAttribute("aria-pressed", String(crum.want === 1));
-}
-tk.setAttribute("role", "button"); tk.setAttribute("tabindex", "0"); tk.setAttribute("aria-label", "crumple the ticket"); tk.setAttribute("aria-pressed", "false");
-const toggleCrumple = () => {
+tk.setAttribute("role", "button"); tk.setAttribute("tabindex", "0"); tk.setAttribute("aria-label", "fold the ticket up"); tk.setAttribute("aria-pressed", "false");
+const toggleFold = () => {
   if (lastTq < .84) return;
-  crum.want = crum.want ? 0 : 1;
-  const b = $("#cur b"); if (b) b.textContent = crum.want ? "Smooth it out" : "Crumple"; // the label would otherwise wait for the next hover
+  tkFold.want = tkFold.want ? 0 : 1;
+  const b = $("#cur b"); if (b) b.textContent = tkFold.want ? "Unfold" : "Fold it up"; // the label would otherwise wait for the next hover
 };
-tk.addEventListener("click", toggleCrumple);
-tk.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleCrumple(); } });
+tk.addEventListener("click", toggleFold);
+tk.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleFold(); } });
 function tiltTicket() {
   const fold = tk.querySelector(".tkfold"); if (!fold) return;
   const sec = $("#ticket").getBoundingClientRect();
-  if (sec.bottom < 0 || sec.top > innerHeight) return;
-  crumpleTicket(fold);
-  if (!fine || calm) { fold.style.transform = crumpleXf().trim(); return; }
+  if (sec.bottom < 0 || sec.top > innerHeight || !fine || calm) return;
   const r = tk.getBoundingClientRect(), live = curPos.tx > -50;
   // -1..1 across the ticket, a little beyond its edges still counts
   const nx = live ? clamp((curPos.tx - (r.left + r.width / 2)) / (r.width * .9), -1, 1) : 0;
@@ -636,8 +626,8 @@ function tiltTicket() {
   const k = .12; // glide toward the cursor rather than snapping
   tilt.x = lerp(tilt.x, ny * -11, k); tilt.y = lerp(tilt.y, nx * 14, k);
   tilt.gx = lerp(tilt.gx, 50 + nx * 45, k); tilt.gy = lerp(tilt.gy, 40 + ny * 45, k);
-  const open = clamp((lastTq - .7) / .2, 0, 1); // only once it has unfolded
-  fold.style.transform = `perspective(900px) rotateX(${(tilt.x * open).toFixed(2)}deg) rotateY(${(tilt.y * open).toFixed(2)}deg)` + crumpleXf();
+  const open = clamp((lastTq - .7) / .2, 0, 1) * (1 - tkFold.c); // only while it's open
+  fold.style.transform = `perspective(900px) rotateX(${(tilt.x * open).toFixed(2)}deg) rotateY(${(tilt.y * open).toFixed(2)}deg)`;
   fold.style.setProperty("--gx", tilt.gx.toFixed(1) + "%"); fold.style.setProperty("--gy", tilt.gy.toFixed(1) + "%");
   fold.style.setProperty("--glare", (open * (.35 + .65 * Math.min(1, Math.hypot(nx, ny)))).toFixed(3));
 }
@@ -738,7 +728,7 @@ const curLabel = t => {
   if (t.closest("a, button, summary")) return "Click";
   if (t.closest(".map")) return "Scroll to ride";
   if (t.closest(".landing")) return "Scroll ↓";
-  if (t.closest("#tk") && lastTq >= .84) return crum.want ? "Smooth it out" : "Crumple";
+  if (t.closest("#tk") && lastTq >= .84) return tkFold.want ? "Unfold" : "Fold it up";
   if (t.closest(".tstage")) return "Scroll to flatten";
   return "";
 };

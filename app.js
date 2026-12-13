@@ -683,13 +683,13 @@ function landing() {
     desk.append(t); draggable(t, "desk:" + i);
   });
 }
-// A big script "U" traced in metal stars behind the title: stars swell on the downstrokes and taper at the ends.
-const U_PATH = "M455 300 C470 175 640 150 640 290 C640 430 560 570 585 700 C610 830 770 850 865 735 C945 640 985 430 1015 215 C1000 420 955 640 985 800 C1005 905 1085 905 1150 830"; // drawn narrow, stretched wider on big screens
+// A loopy ribbon of metal stars swooping behind the title: stars swell on the downstrokes and taper at the ends.
+const U_PATH = "M60 800 C300 860 480 720 520 560 C560 400 420 320 360 420 C300 520 420 620 560 580 C760 520 860 280 1060 300 C1220 320 1240 480 1130 500 C1020 520 1000 380 1120 360 C1300 330 1420 220 1560 150"; // a loopy ribbon
 function starU(desk) {
   const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
   svg.setAttribute("class", "staru"); svg.setAttribute("aria-hidden", "true");
-  const phone = matchMedia("(max-width: 700px)").matches, wide = phone ? 1 : 1.55, big = phone ? 1.5 : 1;
-  svg.setAttribute("viewBox", phone ? "390 120 820 820" : "150 120 1300 820"); svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  const phone = matchMedia("(max-width: 700px)").matches, wide = 1, big = phone ? 1.9 : 1.1;
+  svg.setAttribute("viewBox", phone ? "180 200 1240 700" : "0 60 1600 900"); svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
   const p = document.createElementNS(NS, "path"); p.setAttribute("fill", "none");
   let k = 0; p.setAttribute("d", U_PATH.replace(/-?\d+(\.\d+)?/g, n => (k++ % 2 ? n : Math.round(800 + (n - 800) * wide))));
   svg.append(p); desk.prepend(svg);

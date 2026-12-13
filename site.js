@@ -635,23 +635,41 @@ function tiltTicket() {
 // ---------- 3. photos: slide in from the right, pile up on the left ----------
 const pile = $("#pile"), gal = $("#photos");
 const rnd = i => { const x = Math.sin(i * 91.17 + 3.7) * 24634.6345; return x - Math.floor(x); };
-pile.innerHTML = photos.map((p, i) => `<button class="ph" data-i="${i}" aria-label="${esc(p.cap)}, photo ${i + 1} of ${photos.length}"><img data-src="${esc(p.src)}" alt="" decoding="async"></button>`).join("");
-const phEls = [...pile.children];
-pile.addEventListener("click", e => { const b = e.target.closest(".ph"); if (b) openLb(photos.map((p, j) => ({ src: p.src, cap: p.cap, num: `${pad(j + 1, 3)} / ${photos.length}` })), +b.dataset.i); });
+// "all" or just the faves; the pile, its scroll length and the captions all follow `shown`
+const favSet = new Set(window.FAVES || []), base = p => p.split("/").pop();
+const faves = photos.filter(p => favSet.has(base(p.src)));
+let shown = photos, phEls = [];
+function buildPile() {
+  pile.innerHTML = shown.map((p, i) => `<button class="ph" data-i="${i}" aria-label="${esc(p.cap)}, photo ${i + 1} of ${shown.length}"><img data-src="${esc(p.src)}" alt="" decoding="async"></button>`).join("");
+  phEls = [...pile.children];
+}
+buildPile();
+pile.addEventListener("click", e => { const b = e.target.closest(".ph"); if (b) openLb(shown.map((p, j) => ({ src: p.src, cap: p.cap, num: `${pad(j + 1, 3)} / ${shown.length}` })), +b.dataset.i); });
+function setShown(fav) {
+  if ((shown === faves) === fav || (fav && !faves.length)) return;
+  shown = fav ? faves : photos;
+  $("#fAll").setAttribute("aria-pressed", String(!fav)); $("#fFav").setAttribute("aria-pressed", String(fav));
+  buildPile(); sizeGallery(); lastCap = -1; gT = null;
+  // start the pile again from the first photo
+  scrollTo({ top: gal.getBoundingClientRect().top + scrollY, behavior: "instant" });
+}
+$("#fAll").addEventListener("click", () => setShown(false));
+$("#fFav").addEventListener("click", () => setShown(true));
+if (!faves.length) $(".gfilter").hidden = true;
 function loadPh(el) {
   const img = el.firstChild; if (img.getAttribute("src")) return;
   img.onload = () => el.classList.toggle("land", img.naturalWidth > img.naturalHeight * 1.05);
   img.src = img.dataset.src;
 }
 const per = () => innerHeight * (phone() ? .13 : .11);
-function sizeGallery() { gal.style.height = (innerHeight + photos.length * per()) + "px"; }
+function sizeGallery() { gal.style.height = (innerHeight + shown.length * per()) + "px"; }
 let lastCap = -1;
 let gT = null, gLast = 0;
 function drawGallery(vel) {
   const r = gal.getBoundingClientRect();
   if (r.bottom < 0 || r.top > innerHeight) { gT = null; return; }
   // the pile follows the scroll with a little glide, so photos float in instead of snapping per wheel tick
-  const want = clamp(-r.top / per(), 0, photos.length) + 1, now = performance.now(), dt = Math.min(64, now - (gLast || now)); gLast = now;
+  const want = clamp(-r.top / per(), 0, shown.length) + 1, now = performance.now(), dt = Math.min(64, now - (gLast || now)); gLast = now;
   gT = gT === null || calm || Math.abs(want - gT) > 12 ? want : gT + (want - gT) * (1 - Math.exp(-dt / 160));
   const W = innerWidth, t = gT; // photo 0 is already down when you arrive
   const pileX = phone() ? W * .05 : W * .07, shift = phone() ? 9 : 24;
@@ -669,10 +687,10 @@ function drawGallery(vel) {
     el.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0) scale(${s.toFixed(3)})`;
     el.style.opacity = o.toFixed(3); el.style.zIndex = i;
   }
-  const top = clamp(Math.floor(t + .5) - 1, 0, photos.length - 1);
+  const top = clamp(Math.floor(t + .5) - 1, 0, shown.length - 1);
   if (top !== lastCap) {
-    lastCap = top; const p = photos[top];
-    $("#gnum").textContent = `${pad(top + 1, 3)} / ${photos.length}`; $("#gname").textContent = capSS(p.cap); $("#gday").textContent = p.day;
+    lastCap = top; const p = shown[top];
+    $("#gnum").textContent = `${pad(top + 1, 3)} / ${shown.length}`; $("#gname").textContent = capSS(p.cap); $("#gday").textContent = p.day;
   }
 }
 

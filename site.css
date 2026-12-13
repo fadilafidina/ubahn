@@ -503,3 +503,11 @@ h1, .card h3, .tlabel, .ghead h2, .bigname, .gcap b, .grid h2, .lb figcaption b 
 }
 #tk[role="button"] { cursor: pointer; }
 #tk:focus-visible { outline: 2px solid var(--accent); outline-offset: 8px; }
+
+/* photos: all / faves switch next to the grid button */
+.gtools { display: flex; gap: 8px; align-items: center; }
+.gfilter { display: flex; background: #222; }
+.gfilter button { text-transform: lowercase; border: 0; background: none; color: rgba(255,255,255,.55); font-size: 12px; font-weight: 600; padding: 9px 14px; min-height: 36px; }
+.gfilter button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.gfilter button:hover:not([aria-pressed="true"]) { color: #fff; }
+@media (max-width: 760px) { .gtools { align-self: flex-start; } .gfilter button { min-height: 44px; } }

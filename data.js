@@ -257,3 +257,34 @@ window.FACTS = {
   "berlin/rotesrathaus": "Opened in December 2020 when the U5 finally ran through to Hauptbahnhof; named after the red-brick city hall above."
 };
 delete window.FACTS["berlin/friedrichstraße"];
+
+// Favourites for the "faves" filter on the photos page (file names; shown in trip order).
+// Picked for composition (symmetry, leading lines, repetition, negative space), colour, and story.
+window.FAVES = [
+  "suedkreuz-3.jpg",        // departure board as a bold silhouette
+  "ostbahnhof-2.jpg",       // vaulted roof pulling everything to one point
+  "ostbahnhof-4.jpg",       // "gute zeit in berlin": the trip in one billboard
+  "alex-2.jpg",             // escalator diagonals, one small red figure
+  "samariter-1.jpg",        // dead-centre symmetry in sea green
+  "frankfurterallee-1.jpg", // red wall as a leading line
+  "tempelhofpark-2.jpg",    // a cyclist in the fog, almost all empty space
+  "tempelhofpark-6.jpg",    // red and white hut, the only colour for miles
+  "heidelberger-3.jpg",     // arches stepping back to a train
+  "wittenberg-3.jpg",       // warm windows, cold night, perfect symmetry
+  "koch-2.jpg",             // the ticket in hand
+  "nordbahnhof-4.jpg",      // red carriage streaking past
+  "nordbahnhof-2.jpg",      // the christmas train
+  "museumsinsel-4.jpg",     // starry blue ceiling into the tunnel
+  "museumsinsel-1.jpg",     // one figure in a long white corridor
+  "rosalux-4.jpg",          // yellow train dead centre
+  "reichstag-6.jpg",        // the dome as pure spiral
+  "rosenthaler-4.jpg",      // uranium tiles, nothing else
+  "kloster-5.jpg",          // orange columns repeating
+  "kloster-7.jpg",          // round window, pure geometry
+  "franzneumann-1.jpg",     // yellow train past the bird tiles
+  "residenz-1.jpg",         // ornamented pillar, centred
+  "paracelsus-5.jpg",       // box lights marching into the dark
+  "lindauer-1.jpg",         // hanging lamps over the tracks
+  "rotesrathaus-1.jpg",     // the pillar melting into the ceiling
+  "unsorted-beret.jpg"      // a man in a beret framed by a red arch
+];

@@ -243,8 +243,8 @@ map.innerHTML = `<g class="net"></g><g class="ghost"></g><g class="today"></g><g
 const G = n => map.querySelector("." + n);
 const pathD = pts => "M" + pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L");
 // Rounded track: every bend becomes a curve, like rails. The radius is wide on gentle bends and tight on
-// sharp ones, so the line never strays more than ~DEV map units from the station dot at the corner.
-const DEV = 12, RMAX = 150;
+// sharp ones, so the line never strays more than ~DEV map units (a few px) from the station dot at the corner.
+const DEV = 50, RMAX = 400;
 function corners(pts) {
   const out = [];
   for (let i = 1; i < pts.length - 1; i++) {
@@ -254,7 +254,7 @@ function corners(pts) {
     const u1 = [(v[0] - p[0]) / l1, (v[1] - p[1]) / l1], u2 = [(n[0] - v[0]) / l2, (n[1] - v[1]) / l2];
     const half = Math.hypot(u2[0] - u1[0], u2[1] - u1[1]) / 2; // sin of half the turn
     if (half < .01) continue;
-    const r = Math.min(RMAX, 2 * DEV / half, l1 * .45, l2 * .45);
+    const r = Math.min(RMAX, 2 * DEV / half, l1 * .5, l2 * .5);
     out.push({ i, v, a: [v[0] - u1[0] * r, v[1] - u1[1] * r], c: [v[0] + u2[0] * r, v[1] + u2[1] * r] });
   }
   return out;

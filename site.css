@@ -478,3 +478,6 @@ body { background: var(--sheet), var(--bg); }
 /* German names break where German breaks them, not mid-letter */
 .card h3 { overflow-wrap: normal; hyphens: auto; -webkit-hyphens: auto; }
 @media (max-width: 760px) { #stats { font-size: 12px; } .corner.bl { max-width: 62vw; } }
+/* day names are one long word: cap them so THURSDAY fits the 400px card (about 4.8em wide in caps) */
+.daycard h3 { font-size: clamp(44px, 5.2vw, 72px); }
+@media (max-width: 760px) { .daycard h3 { font-size: min(56px, 16vw); } }

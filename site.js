@@ -598,6 +598,25 @@ function drawTicket() {
   $("#thint").style.opacity = q > .7 ? 0 : 1;
 }
 
+// the ticket tilts toward the cursor like a card in your hand, with light sliding across the paper
+const tilt = { x: 0, y: 0, gx: 50, gy: 30 };
+function tiltTicket() {
+  const fold = tk.querySelector(".tkfold"); if (!fold) return;
+  const sec = $("#ticket").getBoundingClientRect();
+  if (sec.bottom < 0 || sec.top > innerHeight || !fine || calm) return;
+  const r = tk.getBoundingClientRect(), live = curPos.tx > -50;
+  // -1..1 across the ticket, a little beyond its edges still counts
+  const nx = live ? clamp((curPos.tx - (r.left + r.width / 2)) / (r.width * .9), -1, 1) : 0;
+  const ny = live ? clamp((curPos.ty - (r.top + r.height / 2)) / (r.height * .9), -1, 1) : 0;
+  const k = .12; // glide toward the cursor rather than snapping
+  tilt.x = lerp(tilt.x, ny * -11, k); tilt.y = lerp(tilt.y, nx * 14, k);
+  tilt.gx = lerp(tilt.gx, 50 + nx * 45, k); tilt.gy = lerp(tilt.gy, 40 + ny * 45, k);
+  const open = clamp((lastTq - .7) / .2, 0, 1); // only once it has unfolded
+  fold.style.transform = `perspective(900px) rotateX(${(tilt.x * open).toFixed(2)}deg) rotateY(${(tilt.y * open).toFixed(2)}deg)`;
+  fold.style.setProperty("--gx", tilt.gx.toFixed(1) + "%"); fold.style.setProperty("--gy", tilt.gy.toFixed(1) + "%");
+  fold.style.setProperty("--glare", (open * (.35 + .65 * Math.min(1, Math.hypot(nx, ny)))).toFixed(3));
+}
+
 // ---------- 3. photos: slide in from the right, pile up on the left ----------
 const pile = $("#pile"), gal = $("#photos");
 const rnd = i => { const x = Math.sin(i * 91.17 + 3.7) * 24634.6345; return x - Math.floor(x); };
@@ -717,6 +736,7 @@ function frame(now) {
   const rr = $("#ride").getBoundingClientRect();
   if (rr.bottom > 0 && rr.top < innerHeight) drawRide(now);
   drawTicket();
+  tiltTicket();
   drawGallery(vel);
   const t = $("#ticket").getBoundingClientRect().top, fb = $(".foot").getBoundingClientRect().bottom;
   nav.classList.toggle("dark", t < 30 && fb > 30);

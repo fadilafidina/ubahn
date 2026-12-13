@@ -492,3 +492,12 @@ h1, .card h3, .tlabel, .ghead h2, .bigname, .gcap b, .grid h2, .lb figcaption b 
 .chip, .ticket, .tk-fields .lines i { text-transform: none; }
 /* sentences sit on their own lines instead of ending in full stops */
 .note, .fact p { white-space: pre-line; }
+
+/* cursor tilt on the ticket: the light that slides across the paper as it turns */
+.tkfold { will-change: transform; }
+.tkfold::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5; mix-blend-mode: soft-light;
+  background: radial-gradient(60% 55% at var(--gx, 50%) var(--gy, 40%), rgba(255,255,255,.9), rgba(255,255,255,0) 70%),
+              linear-gradient(115deg, rgba(0,0,0,.18), transparent 45%, rgba(0,0,0,.12));
+  opacity: var(--glare, 0);
+}

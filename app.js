@@ -311,7 +311,7 @@ let moving = 0;
 // The station card floats beside the rider (never on top of it), on whichever side has room.
 let cardSide = 1;
 let cardWanted = false;
-function hideCard() { cardWanted = false; $("#cards")?.classList.add("away"); }
+function hideCard() { cardWanted = false; $("#cards")?.classList.add("away"); $("#cards")?.classList.remove("full"); }
 function wantCard() { cardWanted = true; maybeShowCard(); }
 function settled() { const r = camRaf; camRaf = 0; maybeShowCard(); camRaf = r; }
 function maybeShowCard() {
@@ -776,8 +776,18 @@ $("#lb").addEventListener("keydown", e => { if (e.key === "ArrowLeft") lbStep(-1
   box.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
   box.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) lbStep(dx < 0 ? 1 : -1); x0 = null; }, { passive: true }); }
 
+// phones: the card is a bottom sheet. Tap its peek (or swipe up) to open it, swipe down from the top to tuck it away again.
+const phoneSheet = () => matchMedia("(max-width: 700px)").matches;
+{ const c = $("#cards"); let y0 = null, top0 = 0;
+  c?.addEventListener("touchstart", e => { if (!phoneSheet()) return; y0 = e.touches[0].clientY; top0 = c.querySelector(".scard.on")?.scrollTop || 0; }, { passive: true });
+  c?.addEventListener("touchend", e => {
+    if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null;
+    if (dy < -30 && !c.classList.contains("full")) c.classList.add("full");
+    else if (dy > 40 && top0 <= 0 && c.classList.contains("full")) c.classList.remove("full");
+  }, { passive: true }); }
 document.addEventListener("click", e => {
   if (e.target.closest(".cardx")) { hideCard(); return; }
+  if (phoneSheet() && e.target.closest("#cards .scard.on") && !$("#cards").classList.contains("full") && !e.target.closest("button,a")) { e.preventDefault(); $("#cards").classList.add("full"); return; }
   const d = e.target.closest("[data-day]"); if (d) { setDay(d.dataset.day); return; }
   // a click on a photo opens it big
   const im = e.target.closest(".pola")?.querySelector(".ph img");

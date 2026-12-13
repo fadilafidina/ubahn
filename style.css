@@ -540,3 +540,40 @@ html{scroll-snap-type:y mandatory}
 #soundtog[aria-pressed=false]{opacity:.6}
 #soundtog.waiting{opacity:.8}
 .staru{position:absolute;inset:4% 0;width:100%;height:92%;z-index:0;pointer-events:none;filter:drop-shadow(1px 2px 1.5px rgba(60,45,20,.3))}
+
+/* map buttons are always solid so they read over the map */
+.board .maptools .btn{background:var(--paper);opacity:1!important}
+.board .maptools .btn:hover{background:#efe9dc}
+#walltog[aria-pressed=false]{text-decoration:line-through}
+#soundtog[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#soundtog.waiting{opacity:1}
+
+/* phones: Google Maps style. Full-screen map, one dock at the bottom with the days and the arrows,
+   and the station card as a sheet on top of it: a peek you tap (or swipe up) to open fully */
+@media(max-width:700px){
+  .board{--dock:118px}
+  .board .mapcol{bottom:0!important;z-index:auto}
+  .board .mapwrap{z-index:auto}
+  .tophotos{display:none!important}
+  .board .pad{position:absolute;top:auto!important;left:0!important;right:0!important;margin:0!important;max-width:none!important;bottom:0;width:auto!important;transform:none;
+    border-radius:18px 18px 0 0;padding:10px 12px 0;height:var(--dock);background:var(--paper)!important;background-image:none!important;box-shadow:0 -4px 18px var(--shadow);z-index:7;box-sizing:border-box}
+  .board .pad .daytitle,.board .pad .sample,.board .pad::before,.board .pad::after{display:none!important}
+  .board .daytabs{flex-wrap:nowrap;overflow-x:auto;margin:0;gap:6px;scrollbar-width:none}
+  .board .daytabs .day{flex:none;font-size:15px;padding:4px 14px;min-height:36px}
+  .board .maptools{left:12px!important;right:12px!important;bottom:12px!important;z-index:8;gap:8px}
+  .board .maptools .btn{box-shadow:none;min-height:42px}
+  .board .maptools .count{flex:1;text-align:center}
+  #soundtog .lbl{display:none}
+  .board .cards{left:0!important;right:0!important;width:auto!important;top:auto!important;bottom:var(--dock)!important;z-index:6}
+  .board .cards .scard.on{transform:none;border-radius:18px 18px 0 0;padding:22px 18px 14px;box-shadow:0 -6px 20px var(--shadow);
+    max-height:min(34dvh,300px)!important;overflow:hidden!important;position:relative;cursor:pointer;transition:max-height .35s cubic-bezier(.22,.8,.3,1);
+    -webkit-mask-image:linear-gradient(#000 calc(100% - 46px),transparent);mask-image:linear-gradient(#000 calc(100% - 46px),transparent)}
+  .board .cards .scard.on::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:#cfc6b5}
+  .board .cards.full .scard.on{max-height:calc(100dvh - var(--dock) - 70px)!important;overflow:auto!important;cursor:auto;-webkit-mask-image:none;mask-image:none}
+  .board .cards .scard h3{font-size:30px}
+}
+
+/* lightbox photos get a polaroid frame, with the caption written on the bottom strip */
+#lb figure{background:#fbf8f1;padding:14px 14px 0;box-shadow:0 12px 40px rgba(0,0,0,.5);transform:rotate(-.8deg)}
+#lb figure figcaption{color:#3b2f25;font-family:var(--hand);font-size:22px;padding:12px 4px 14px;margin:0;text-align:center}
+@media(max-width:700px){#lb figure{padding:10px 10px 0}#lb figure figcaption{font-size:18px;padding:8px 4px 10px}}

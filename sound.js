@@ -94,7 +94,7 @@
 
   function paint() {
     const b = document.getElementById("soundtog"); if (!b) return;
-    b.setAttribute("aria-pressed", on); b.textContent = on ? "♪ sound on" : "♪ sound off";
+    b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", on ? "Sound on" : "Sound off"); b.innerHTML = `♪<span class="lbl"> sound ${on ? "on" : "off"}</span>`;
   }
   function set(v) {
     on = v; try { localStorage.setItem("ubahn-sound", on ? "on" : "off"); } catch { }

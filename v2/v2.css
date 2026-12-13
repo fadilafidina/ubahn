@@ -455,3 +455,25 @@ body { background: var(--sheet), var(--bg); }
 .tkq.bl .face::after { background: linear-gradient(270deg, rgba(0,0,0,.07), transparent 6%), linear-gradient(180deg, rgba(255,255,255,.45), transparent 5%); }
 .tkq.br .face::after { background: linear-gradient(90deg, rgba(255,255,255,.5), transparent 5%), linear-gradient(180deg, rgba(255,255,255,.45), transparent 5%); }
 .tkfold { filter: drop-shadow(0 30px 40px rgba(0,0,0,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+
+/* ---------- the real ticket (a scan) + the numbers beside it ---------- */
+.tkwrap { display: flex; align-items: center; gap: clamp(28px, 6vw, 90px); }
+.ticket { width: min(300px, 62vw); }
+.tkfold { aspect-ratio: 252 / 302; }
+.tkq .face .tkscan { position: absolute; top: 0; left: 0; width: 200%; height: 200%; object-fit: cover; display: block; user-select: none; }
+.tkq.tr .tkscan, .tkq.br .tkscan { left: -100%; }
+.tkhalf.bot .tkscan { top: -100%; }
+.tkq .back { background: linear-gradient(170deg, #f3f2ea, #e6e6dc); }
+.tkstats { margin: 0; display: grid; gap: 14px; color: #f3f1ec; }
+.tkstats div { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 14px; opacity: 0; transform: translateX(-16px); transition: opacity .35s calc(var(--i) * 90ms), transform .5s calc(var(--i) * 90ms) var(--ease); }
+.tkstats.on div { opacity: 1; transform: none; }
+.tkstats dt { font-size: clamp(48px, 7vw, 104px); font-weight: 700; letter-spacing: -.06em; line-height: .82; color: var(--accent); }
+.tkstats dd { margin: 0; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; display: grid; gap: 8px; }
+.tkstats .chips { display: flex; gap: 4px; flex-wrap: wrap; margin: 0; }
+.tkstats .chips i { font-style: normal; font-size: 11px; color: #fff; padding: 3px 5px; }
+@media (max-width: 760px) {
+  .tkwrap { flex-direction: column; gap: 26px; }
+  .ticket { width: min(240px, 64vw); }
+  .tkstats { grid-template-columns: 1fr 1fr; gap: 14px 22px; }
+  .tkstats dt { font-size: 52px; }
+}

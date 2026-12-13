@@ -459,14 +459,11 @@ function scrunch(F, c) {
 
 // ---------- 2b. the ticket: crumpled until you scroll it flat ----------
 {
+  // the real ticket stays as it is; the trip's numbers sit next to it in big type
   const lineChips = [...linesRidden].map(n => { const L = Object.values(C.lines).find(l => (l.label || "") === n) || C.lines[n]; return `<i style="background:${esc(L?.c || "#444")}">${esc(n)}</i>`; }).join("");
-  $("#tkstats").innerHTML = `
-    <b>Berlin AB</b><span class="r">${DAYS0.map(d => esc((d.title || "").slice(0, 2).toUpperCase())).join("·")}</span>
-    <span class="big">${visitedIds.size}</span><span class="r big">${photos.length}</span>
-    <b>Stationen</b><b class="r">Fotos</b>
-    <b>${linesRidden.size} Linien</b><span class="lines">${lineChips}</span>`;
-  $("#tknum").textContent = `${pad(DAYS0.length, 5)} ${pad(visitedIds.size * 100 + photos.length, 5)}`;
-  $("#tkstamp").textContent = `U${pad(linesRidden.size, 2)}·${pad(visitedIds.size, 3)}ST ${DAYS0.length}T ${pad(photos.length, 4)}`;
+  $("#tkstats").innerHTML = [
+    [DAYS0.length, "Tage"], [visitedIds.size, "Stationen"], [photos.length, "Fotos"], [linesRidden.size, "Linien", `<span class="chips">${lineChips}</span>`],
+  ].map(([n, l, x = ""], i) => `<div style="--i:${i}"><dt>${n}</dt><dd>${l}${x}</dd></div>`).join("");
 }
 // The ticket is folded into quarters: right half over left, then bottom half up over the top.
 // Scrolling unfolds it, first the side flap, then the bottom, then it gets stamped.
@@ -476,7 +473,7 @@ const tk = $("#tk");
   const q = k => `<div class="tkq ${k}"><div class="face">${face}<i class="shade"></i></div><div class="back"><i class="shade"></i></div></div>`;
   tk.innerHTML = `<div class="tkfold"><div class="tkhalf top">${q("tl")}${q("tr")}</div><div class="tkhalf bot">${q("bl")}${q("br")}</div></div>`;
 }
-const tkBot = tk.querySelector(".tkhalf.bot"), tkFlaps = $$("#tk .tr, #tk .br"), tkStamps = $$("#tk .tk-stamp");
+const tkBot = tk.querySelector(".tkhalf.bot"), tkFlaps = $$("#tk .tr, #tk .br");
 let lastTq = -1;
 function drawTicket() {
   const sec = $("#ticket"), r = sec.getBoundingClientRect(), span = r.height - innerHeight;
@@ -490,7 +487,7 @@ function drawTicket() {
   // the folded packet sits centred, a bit bigger and tilted, and settles flat as it opens
   const open = 1 - (v + h) / 2;
   tk.style.transform = `translate(${(25 * v).toFixed(1)}%, ${(25 * h).toFixed(1)}%) rotate(${(-8 * (1 - open)).toFixed(2)}deg) scale(${(1 + .25 * (1 - open)).toFixed(3)})`;
-  tkStamps.forEach(el => el.classList.toggle("on", q > .84));
+  $("#tkstats").classList.toggle("on", q > .8);
   $("#thint").style.opacity = q > .7 ? 0 : 1;
 }
 

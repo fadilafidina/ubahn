@@ -274,14 +274,18 @@ window.FAVES = [
   "koch-2.jpg",             // the ticket in hand
   "nordbahnhof-4.jpg",      // red carriage streaking past
   "nordbahnhof-2.jpg",      // the christmas train
+  "bundestag-1.jpg",        // round lamps in perfect symmetry
   "museumsinsel-4.jpg",     // starry blue ceiling into the tunnel
   "museumsinsel-1.jpg",     // one figure in a long white corridor
   "rosalux-4.jpg",          // yellow train dead centre
+  "reichstag-1.jpg",        // the dome in warm light, people tiny on the ramp
   "reichstag-6.jpg",        // the dome as pure spiral
   "rosenthaler-4.jpg",      // uranium tiles, nothing else
   "kloster-5.jpg",          // orange columns repeating
   "kloster-7.jpg",          // round window, pure geometry
+  "franzneumann-2.jpg",     // the tile bird
   "franzneumann-1.jpg",     // yellow train past the bird tiles
+  "franzneumann-6.jpg",     // tiled box pillars and one figure at the end
   "residenz-1.jpg",         // ornamented pillar, centred
   "paracelsus-5.jpg",       // box lights marching into the dark
   "lindauer-1.jpg",         // hanging lamps over the tracks

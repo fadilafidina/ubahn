@@ -396,8 +396,7 @@ dialog { border: 0; padding: 0; max-width: none; max-height: none; }
 .tk-strip { position: absolute; top: 0; right: 0; bottom: 0; width: 10cqw; background: linear-gradient(180deg, #f6a24a, #f08a2c); display: grid; place-items: center; }
 .tk-strip span { writing-mode: vertical-rl; transform: rotate(180deg); font: 500 3.2cqw/1 "Inter Tight", sans-serif; color: #fff; letter-spacing: .06em; white-space: nowrap; }
 
-/* the title gets crumpled too */
-h1 { will-change: filter, transform; transform-origin: 30% 60%; }
+
 
 /* custom cursor: a hard red square that grows into a label over things you can use */
 @media (pointer: fine) {
@@ -511,3 +510,13 @@ h1, .card h3, .tlabel, .ghead h2, .bigname, .gcap b, .grid h2, .lb figcaption b 
 .gfilter button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 .gfilter button:hover:not([aria-pressed="true"]) { color: #fff; }
 @media (max-width: 760px) { .gtools { align-self: flex-start; } .gfilter button { min-height: 44px; } }
+
+/* title intro: letters rise up from behind their line, one after another */
+h1 > span { clip-path: inset(-40% -10% 0 -10%); } /* only the bottom edge clips, so letters appear from their baseline */
+h1 > span i { font-style: normal; display: inline-block; }
+html:not(.title-in) h1 > span i { transform: translateY(105%); }
+.title-in h1 > span i { transition: transform .9s cubic-bezier(.2, .85, .2, 1) calc(.15s + var(--k) * 45ms); }
+@media (prefers-reduced-motion: reduce) { html:not(.title-in) h1 > span i { transform: none; } .title-in h1 > span i { transition: none; } }
+
+/* fun facts are always open: no heading, just the smaller grey text under the note */
+p.fact { margin-top: 12px; white-space: pre-line; }

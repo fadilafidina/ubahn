@@ -224,23 +224,22 @@ function drawLanding(y, vel) {
     f.style.setProperty("--px", (calm ? 0 : pointer[0] * -40 * dpt).toFixed(1) + "px");
     f.style.setProperty("--py", (-y * .45 * dpt + (calm ? 0 : pointer[1] * -30 * dpt)).toFixed(1) + "px");
   });
-  titleScrunch(q);
   ribbon.querySelector(".clines")?.style.setProperty("opacity", String(clamp(1 - q * 2.5, 0, 1)));
   $(".title").style.transform = `translateY(${(y * .25).toFixed(1)}px)`;
   $(".title").style.opacity = String(clamp(1 - q * 1.4, 0, 1));
 }
 
-const t0 = performance.now(); let tF = null, lastTC = -1;
-function titleScrunch(q) {
-  tF ||= paperOf("crT");
-  const open = calm ? 1 : smooth(clamp((performance.now() - t0 - 250) / 1100, 0, 1));
-  const c = Math.max(1 - open, smooth(clamp(q * 1.4, 0, 1)) * .9);
-  if (Math.abs(c - lastTC) < .002) return; lastTC = c;
-  scrunch(tF, c);
-  const h = $("h1"); h.style.filter = c < .01 ? "" : "url(#crT)";
-  h.style.transform = c < .01 ? "" : `scale(${(1 - .12 * c).toFixed(3)}) rotate(${(-4 * c).toFixed(2)}deg)`;
-}
-
+// the title: each letter rises up from behind its line, one after another, when the page opens
+(() => {
+  let k = 0;
+  // the letters themselves are hidden from screen readers, so the heading carries the words
+  $("h1").setAttribute("aria-label", $$("h1 > span").map(l => l.textContent).join(" "));
+  for (const line of $$("h1 > span")) {
+    const text = line.textContent;
+    line.innerHTML = [...text].map(ch => `<i aria-hidden="true" style="--k:${k++}">${ch === " " ? "&nbsp;" : esc(ch)}</i>`).join("");
+  }
+  requestAnimationFrame(() => document.documentElement.classList.add("title-in"));
+})();
 // ---------- 2. the ride ----------
 const map = $("#map");
 map.innerHTML = `<g class="net"></g><g class="ghost"></g><g class="today"></g><g class="done"></g><g class="dots"></g><g class="lbls"></g>
@@ -340,7 +339,7 @@ $("#steps").innerHTML = steps.map((s, i) => {
     <h3 lang="de">${esc(capSS(f.name))}</h3>
     ${f.lines.length ? `<div class="chips">${chipHTML(f.lines)}</div>` : ""}
     ${f.note ? `<p class="note">${esc(unstop(f.note))}</p>` : ""}
-    ${f.fact ? `<details class="fact"><summary>Fun fact</summary><p>${esc(unstop(f.fact))}</p></details>` : ""}
+    ${f.fact ? `<p class="fact">${esc(unstop(f.fact))}</p>` : ""}
     ${ph.length ? `<div class="thumbs">${show.map((p, j) => `<button data-st="${i}" data-j="${j}" aria-label="Open photo ${j + 1} of ${ph.length}"><img src="${esc(p)}" alt="" loading="lazy">${j === show.length - 1 && ph.length > show.length ? `<span class="more">+${ph.length - show.length}</span>` : ""}</button>`).join("")}</div>` : ""}
   </article></li>`;
 }).join("");
@@ -533,33 +532,6 @@ function drawRide(now) {
     el.style.setProperty("--f", fr.toFixed(3));
   });
 }
-
-// ---------- crumpled paper ----------
-// Soft noise bends the sheet; sharp "turbulence" ridges light up as creases (dark folds + white highlights).
-function paperFilter(id, seed) {
-  return `<filter id="${id}" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="${seed}" result="warp"/>
-    <feDisplacementMap in="SourceGraphic" in2="warp" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/>
-    <feTurbulence type="turbulence" baseFrequency=".013 .017" numOctaves="2" seed="${seed + 5}" result="ridges"/>
-    <feDiffuseLighting in="ridges" surfaceScale="0" diffuseConstant="1.45" lighting-color="#fff" result="lit"><feDistantLight azimuth="235" elevation="38"/></feDiffuseLighting>
-    <feSpecularLighting in="ridges" surfaceScale="0" specularConstant=".55" specularExponent="30" lighting-color="#fff" result="spec"><feDistantLight azimuth="235" elevation="52"/></feSpecularLighting>
-    <feComposite in="lit" in2="d" operator="in" result="litc"/>
-    <feBlend in="d" in2="litc" mode="multiply" result="folds"/>
-    <feComposite in="spec" in2="d" operator="in" result="specc"/>
-    <feComposite in="folds" in2="specc" operator="arithmetic" k1="0" k2="1" k3=".5" k4="0" result="shaded"/>
-    <feComposite in="shaded" in2="d" operator="arithmetic" k1="0" k2="0" k3="1" k4="0"/>
-  </filter>`;
-}
-document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${paperFilter("crT", 19)}</svg>`);
-const paperOf = id => { const f = $("#" + id); return { disp: f.querySelector("feDisplacementMap"), lights: [...f.querySelectorAll("feDiffuseLighting, feSpecularLighting")], mix: f.querySelector("feComposite:last-child") }; };
-// c = 0 flat .. 1 balled up
-function scrunch(F, c) {
-  F.disp.setAttribute("scale", (c * 75).toFixed(1));
-  F.lights.forEach(l => l.setAttribute("surfaceScale", (c * 11).toFixed(1)));
-  const k = Math.min(1, c * 3); // creases show up almost as soon as it starts folding
-  F.mix.setAttribute("k2", k.toFixed(3)); F.mix.setAttribute("k3", (1 - k).toFixed(3));
-}
-
 
 // ---------- 2b. the ticket: crumpled until you scroll it flat ----------
 {

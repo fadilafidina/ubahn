@@ -118,6 +118,15 @@ const ribbon = $("#ribbon"), stars = [];
 const STAR_PTS = Array.from({ length: 10 }, (_, k) => { const a = (-90 + k * 36) * Math.PI / 180, r = k % 2 ? 4.5 : 11; return [Math.cos(a) * r, Math.sin(a) * r]; });
 const STAR_D = "M" + STAR_PTS.map(p => p.map(v => v.toFixed(2)).join(" ")).join("L") + "Z";
 const LIGHT = (() => { const v = [-.55, -.75, .85], n = Math.hypot(...v); return v.map(x => x / n); })();
+// one blurred star shadow, drawn once (same look as feGaussianBlur stdDeviation 1.6 in star units)
+const STAR_SHADOW = (() => {
+  const k = 4, c = document.createElement("canvas"); c.width = c.height = 32 * k;
+  const g = c.getContext("2d");
+  // draw the star far off-canvas and keep only its blurred shadow, which works in every browser
+  g.shadowColor = "rgb(30,25,20)"; g.shadowBlur = 1.6 * 2 * k; g.shadowOffsetX = 1000;
+  g.setTransform(k, 0, 0, k, 16 * k - 1000, 16 * k); g.fill(new Path2D(STAR_D));
+  return c.toDataURL();
+})();
 function starSVG(st) {
   const rr = st.rot * Math.PI / 180, cr = Math.cos(rr), sr = Math.sin(rr), H = 4.2;
   const lvl = st.depth > 1.05 ? "near" : st.depth < .7 ? "far" : "mid";
@@ -138,7 +147,8 @@ function starSVG(st) {
     else { const g = Math.round(lerp(78, 250, t)); fill = `rgb(${g},${g + 2},${g + 6})`; }
     facets += `<path d="M0 0L${a[0].toFixed(2)} ${a[1].toFixed(2)}L${b[0].toFixed(2)} ${b[1].toFixed(2)}Z" style="fill:${fill}"/>`;
   }
-  const sh = lvl === "far" ? "" : `<path d="${STAR_D}" transform="translate(${(-sr * 3 + cr * 1.5).toFixed(2)} ${(cr * 3 + sr * 1.5).toFixed(2)})" fill="rgba(30,25,20,${lvl === "near" ? .28 : .14})" filter="url(#soft)"/>`;
+  // the soft shadow is a pre-blurred bitmap: a live SVG blur on every star made cursor moves lag
+  const sh = lvl === "far" ? "" : `<image href="${STAR_SHADOW}" x="-16" y="-16" width="32" height="32" transform="translate(${(-sr * 3 + cr * 1.5).toFixed(2)} ${(cr * 3 + sr * 1.5).toFixed(2)})" opacity="${lvl === "near" ? .28 : .14}"/>`;
   return `<g class="star ${lvl}">${sh}<g stroke-linejoin="round">${facets}</g>` +
     `<path d="${STAR_D}" fill="url(#brush)" style="mix-blend-mode:overlay" opacity=".55"/>` +
     `<path d="${STAR_D}" fill="url(#gritp)" opacity=".35"/>` +

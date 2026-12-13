@@ -11,7 +11,7 @@
   --navh: 52px;
   --night: #0c0c0d;
   /* paper grain */
-  --paper: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .32  0 0 0 0 .28  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --paper: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .32  0 0 0 0 .28  0 0 0 .05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   --ease: cubic-bezier(.2, .7, .2, 1);
   font-family: "Inter Tight", system-ui, sans-serif;
   color: var(--ink);
@@ -420,8 +420,8 @@ h1 { will-change: filter, transform; transform-origin: 30% 60%; }
 /* cold-press paper everywhere light: fibres + tooth + soft mottling */
 :root {
   --bg: #f3f0e9; --surface: #f6f3ec;
-  --tooth: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='t'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='4' stitchTiles='stitch'/><feDiffuseLighting surfaceScale='1.6' diffuseConstant='1.1' lighting-color='%23fff'><feDistantLight azimuth='45' elevation='55'/></feDiffuseLighting><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .32  0 0 0 0 .27  -1 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23t)' opacity='.55'/></svg>");
-  --mottle: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='700' height='700'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='3' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .48  0 0 0 0 .38  0 0 0 .22 -.04'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>");
+  --tooth: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='t'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='4' stitchTiles='stitch'/><feDiffuseLighting surfaceScale='1.6' diffuseConstant='1.1' lighting-color='%23fff'><feDistantLight azimuth='45' elevation='55'/></feDiffuseLighting><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .32  0 0 0 0 .27  -1 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23t)' opacity='.22'/></svg>");
+  --mottle: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='700' height='700'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='3' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .48  0 0 0 0 .38  0 0 0 .12 -.03'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>");
   --sheet: var(--tooth), var(--paper), var(--mottle);
 }
 body { background: var(--sheet), var(--bg); }
@@ -455,3 +455,5 @@ body { background: var(--sheet), var(--bg); }
 .tkq.bl .face::after { background: linear-gradient(270deg, rgba(0,0,0,.07), transparent 6%), linear-gradient(180deg, rgba(255,255,255,.45), transparent 5%); }
 .tkq.br .face::after { background: linear-gradient(90deg, rgba(255,255,255,.5), transparent 5%), linear-gradient(180deg, rgba(255,255,255,.45), transparent 5%); }
 .tkfold { filter: drop-shadow(0 30px 40px rgba(0,0,0,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+
+.ribbon .clines path { fill: none; stroke: rgba(120,124,130,.35); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }

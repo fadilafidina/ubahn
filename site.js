@@ -121,9 +121,9 @@ const linesRidden = new Set(DAYS0.flatMap(d => d._ride.legs.map(l => l.line)).fi
 $("#stats").textContent = `${DAYS0.length} days · ${visitedIds.size} stations · ${photos.length} photos`;
 
 // ---------- 1. landing: a loopy U of metal stars that scatters as you scroll ----------
-const U_PHONE = "M70 230 C150 90 300 120 290 300 C280 450 240 580 360 640 C480 700 600 610 610 450 C620 310 605 220 630 110 C650 300 640 520 690 600";
-const U_PATH = "M150 250 C230 120 400 150 410 320 C420 480 370 640 540 730 C720 820 1010 790 1110 570 C1180 410 1200 280 1215 190 C1230 430 1190 690 1330 760 C1410 800 1480 740 1520 680";
 const ribbon = $("#ribbon"), stars = [];
+// The landing backdrop is my trip drawn as a constellation: a metal star on every station I got off at
+// (bigger where I took more photos), little stars along the lines I rode, joined by hairlines.
 function buildRibbon() {
   const ph = phone();
   ribbon.setAttribute("viewBox", ph ? "0 0 700 1000" : "0 130 1600 900");
@@ -131,22 +131,37 @@ function buildRibbon() {
   ribbon.innerHTML = `<defs>
     <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#a9acaf"/><stop offset=".55" stop-color="#eeeff0"/><stop offset="1" stop-color="#7d8186"/></linearGradient>
     <linearGradient id="candy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".4" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--accent)" stop-opacity=".75"/></linearGradient></defs>`;
-  const p = svgEl("path", { d: ph ? U_PHONE : U_PATH, fill: "none" }); ribbon.append(p);
-  const L = p.getTotalLength(); let d = 0, i = 0, out = "";
+  // fit the whole trip into the free part of the landing (above and around the title)
+  const legs = DAYS0.flatMap(d => d._ride.legs.map(l => l.chain.map(id => xy[id])));
+  const [x0, y0, x1, y1] = bbox(legs.flat());
+  const box = ph ? [50, 110, 650, 640] : [120, 150, 1480, 1010];
+  const k = Math.min((box[2] - box[0]) / (x1 - x0), (box[3] - box[1]) * (ph ? 1 : 1.35) / (y1 - y0));
+  const ox = box[0] + ((box[2] - box[0]) - (x1 - x0) * k) / 2, oy = box[1] + ((box[3] - box[1]) - (y1 - y0) * k) / 2;
+  const P = q => [ox + (q[0] - x0) * k, oy + (q[1] - y0) * k];
+  ribbon.insertAdjacentHTML("beforeend", `<g class="clines">${legs.map(l => `<path d="M${l.map(q => P(q).map(v => v.toFixed(1)).join(",")).join("L")}"/>`).join("")}</g>`);
   stars.length = 0;
-  while (d < L) {
-    const a = p.getPointAtLength(d), b = p.getPointAtLength(Math.min(L, d + 4));
-    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1, down = Math.max(0, (b.y - a.y) / len);
-    const ends = Math.min(1, d / 160, (L - d) / 160);
-    const sz = ((8 + 34 * down * down) * (.35 + .65 * ends) + 4) * (ph ? 1.5 : 1.1);
-    const rot = ((i * 47) % 72) - 36, depth = .4 + ((i * 37) % 10) / 10;
-    stars.push({ x: a.x, y: a.y, rot, s: sz / 22, depth, spin: (i % 2 ? 1 : -1) * (.5 + depth) });
-    const m = i % 11 === 5 ? "candy" : "silver";
-    out += `<g><path d="M0 -11 L3.2 -3.6 L11 -3.4 L4.9 1.6 L7 9.4 L0 5 L-7 9.4 L-4.9 1.6 L-11 -3.4 L-3.2 -3.6 Z" fill="url(#${m})" stroke="rgba(60,60,70,.35)" stroke-width=".5"/><path d="M0 -11 L0 5 M-11 -3.4 L4.9 1.6 M11 -3.4 L-4.9 1.6" stroke="rgba(255,255,255,.5)" stroke-width=".4"/></g>`;
-    d += sz * .95 + 3; i++;
+  const add = (x, y, sz, m) => {
+    const i = stars.length, depth = .4 + ((i * 37) % 10) / 10;
+    stars.push({ x, y, rot: ((i * 47) % 72) - 36, s: sz / 22, depth, spin: (i % 2 ? 1 : -1) * (.5 + depth), m });
+  };
+  // small stars along the track
+  const step = ph ? 24 : 34;
+  for (const l of legs) {
+    const pts = l.map(P);
+    for (let j = 1; j < pts.length; j++) {
+      const [ax, ay] = pts[j - 1], [bx, by] = pts[j], n = Math.floor(Math.hypot(bx - ax, by - ay) / step);
+      for (let t = 1; t < n; t++) add(lerp(ax, bx, t / n), lerp(ay, by, t / n), (ph ? 7 : 8) + (t % 3) * 1.8, "silver");
+    }
   }
-  p.remove(); ribbon.insertAdjacentHTML("beforeend", out);
-  const gs = ribbon.querySelectorAll(":scope > g"); stars.forEach((s, k) => s.g = gs[k]);
+  // a bigger star on every station, sized by how many photos I took there
+  const shots = {};
+  steps.forEach(st => { if (st.t === "stop") shots[st.id] = Math.max(shots[st.id] || 0, st.info.photos.length); });
+  for (const id of visitedIds) {
+    const [x, y] = P(xy[id]), n = shots[id] || 0;
+    add(x, y, (ph ? 16 : 20) + Math.min(n, 10) * (ph ? 2.4 : 3.2), n >= 6 ? "candy" : "silver");
+  }
+  ribbon.insertAdjacentHTML("beforeend", stars.map(st => `<g><path d="M0 -11 L3.2 -3.6 L11 -3.4 L4.9 1.6 L7 9.4 L0 5 L-7 9.4 L-4.9 1.6 L-11 -3.4 L-3.2 -3.6 Z" fill="url(#${st.m})" stroke="rgba(60,60,70,.35)" stroke-width=".5"/><path d="M0 -11 L0 5 M-11 -3.4 L4.9 1.6 M11 -3.4 L-4.9 1.6" stroke="rgba(255,255,255,.5)" stroke-width=".4"/></g>`).join(""));
+  const gs = ribbon.querySelectorAll(":scope > g:not(.clines)"); stars.forEach((st, j) => st.g = gs[j]);
 }
 buildRibbon();
 let spinAcc = 0, pointer = [0, 0];
@@ -168,6 +183,7 @@ function drawLanding(y, vel) {
     f.style.setProperty("--py", (-y * .45 * dpt + (calm ? 0 : pointer[1] * -30 * dpt)).toFixed(1) + "px");
   });
   titleScrunch(q);
+  ribbon.querySelector(".clines")?.style.setProperty("opacity", String(clamp(1 - q * 2.5, 0, 1)));
   $(".title").style.transform = `translateY(${(y * .25).toFixed(1)}px)`;
   $(".title").style.opacity = String(clamp(1 - q * 1.4, 0, 1));
 }

@@ -457,3 +457,6 @@ body { background: var(--sheet), var(--bg); }
 .tkfold { filter: drop-shadow(0 30px 40px rgba(0,0,0,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
 
 .ribbon .clines path { fill: none; stroke: rgba(120,124,130,.35); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+/* stars sit on three depth levels: far ones are small and hazy, near ones crisp with a shadow */
+.ribbon .star.far { opacity: .5; }
+.ribbon .star.mid { opacity: .9; }

@@ -124,13 +124,50 @@ $("#stats").textContent = `${DAYS0.length} days Â· ${visitedIds.size} stations Â
 const ribbon = $("#ribbon"), stars = [];
 // The landing backdrop is my trip drawn as a constellation: a metal star on every station I got off at
 // (bigger where I took more photos), little stars along the lines I rode, joined by hairlines.
+// A bevelled metal star: ten raised facets, each shaded from one light at the top left, so it reads as an object.
+const STAR_PTS = Array.from({ length: 10 }, (_, k) => { const a = (-90 + k * 36) * Math.PI / 180, r = k % 2 ? 4.5 : 11; return [Math.cos(a) * r, Math.sin(a) * r]; });
+const STAR_D = "M" + STAR_PTS.map(p => p.map(v => v.toFixed(2)).join(" ")).join("L") + "Z";
+const LIGHT = (() => { const v = [-.55, -.75, .85], n = Math.hypot(...v); return v.map(x => x / n); })();
+function starSVG(st) {
+  const rr = st.rot * Math.PI / 180, cr = Math.cos(rr), sr = Math.sin(rr), H = 4.2;
+  const lvl = st.depth > 1.05 ? "near" : st.depth < .7 ? "far" : "mid";
+  let facets = "";
+  for (let k = 0; k < 10; k++) {
+    const a = STAR_PTS[k], b = STAR_PTS[(k + 1) % 10];
+    // facet normal = (a - apex) x (b - apex), apex raised to height H; then turned by the star's rotation
+    const u = [a[0], a[1], -H], v = [b[0], b[1], -H];
+    let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    if (n[2] < 0) n = n.map(x => -x);
+    const m = Math.hypot(...n); n = n.map(x => x / m);
+    const w = [n[0] * cr - n[1] * sr, n[0] * sr + n[1] * cr, n[2]];
+    const lam = Math.max(0, w[0] * LIGHT[0] + w[1] * LIGHT[1] + w[2] * LIGHT[2]);
+    const spec = Math.pow(lam, 18);
+    const t = clamp((lam - .45) * 1.9 + spec * .6, 0, 1);
+    let fill;
+    if (st.m === "candy") fill = t < .5 ? `color-mix(in srgb, var(--accent), #1a0003 ${((.5 - t) * 110).toFixed(0)}%)` : `color-mix(in srgb, var(--accent), #fff ${((t - .5) * 150).toFixed(0)}%)`;
+    else { const g = Math.round(lerp(78, 250, t)); fill = `rgb(${g},${g + 2},${g + 6})`; }
+    facets += `<path d="M0 0L${a[0].toFixed(2)} ${a[1].toFixed(2)}L${b[0].toFixed(2)} ${b[1].toFixed(2)}Z" style="fill:${fill}"/>`;
+  }
+  const sh = lvl === "far" ? "" : `<path d="${STAR_D}" transform="translate(${(-sr * 3 + cr * 1.5).toFixed(2)} ${(cr * 3 + sr * 1.5).toFixed(2)})" fill="rgba(30,25,20,${lvl === "near" ? .28 : .14})" filter="url(#soft)"/>`;
+  return `<g class="star ${lvl}">${sh}<g stroke-linejoin="round">${facets}</g>` +
+    `<path d="${STAR_D}" fill="url(#brush)" style="mix-blend-mode:overlay" opacity=".55"/>` +
+    `<path d="${STAR_D}" fill="url(#gritp)" opacity=".35"/>` +
+    `<path d="M0 0L0 -11M0 0L10.46 -3.4M0 0L6.47 8.9M0 0L-6.47 8.9M0 0L-10.46 -3.4" stroke="rgba(255,255,255,.45)" stroke-width=".3"/>` +
+    `<path d="${STAR_D}" fill="none" stroke="rgba(20,20,24,.45)" stroke-width=".45" stroke-linejoin="round"/>` +
+    (lvl === "near" ? `<circle cx="${(-3 * cr + 3 * sr).toFixed(1)}" cy="${(-3 * sr - 3 * cr).toFixed(1)}" r="1.1" fill="#fff" opacity=".9"/>` : "") + `</g>`;
+}
 function buildRibbon() {
   const ph = phone();
   ribbon.setAttribute("viewBox", ph ? "0 0 700 1000" : "0 130 1600 900");
   ribbon.setAttribute("preserveAspectRatio", "xMidYMid slice");
   ribbon.innerHTML = `<defs>
     <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#a9acaf"/><stop offset=".55" stop-color="#eeeff0"/><stop offset="1" stop-color="#7d8186"/></linearGradient>
-    <linearGradient id="candy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".4" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--accent)" stop-opacity=".75"/></linearGradient></defs>`;
+    <linearGradient id="candy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".4" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--accent)" stop-opacity=".75"/></linearGradient>
+    <filter id="brushf" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9 .04" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -.55"/></filter>
+    <pattern id="brush" patternUnits="userSpaceOnUse" x="-12" y="-12" width="24" height="24"><rect width="24" height="24" filter="url(#brushf)"/></pattern>
+    <filter id="grit" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="8"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.2 -.62"/></filter>
+    <pattern id="gritp" patternUnits="userSpaceOnUse" x="-12" y="-12" width="24" height="24"><rect width="24" height="24" filter="url(#grit)"/></pattern>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>`;
   // fit the whole trip into the free part of the landing (above and around the title)
   const legs = DAYS0.flatMap(d => d._ride.legs.map(l => l.chain.map(id => xy[id])));
   const [x0, y0, x1, y1] = bbox(legs.flat());
@@ -142,7 +179,7 @@ function buildRibbon() {
   stars.length = 0;
   const add = (x, y, sz, m) => {
     const i = stars.length, depth = .4 + ((i * 37) % 10) / 10;
-    stars.push({ x, y, rot: ((i * 47) % 72) - 36, s: sz / 22, depth, spin: (i % 2 ? 1 : -1) * (.5 + depth), m });
+    stars.push({ x, y, rot: ((i * 47) % 72) - 36, s: sz / 22, depth, lv: depth > 1.05 ? 1.22 : depth < .7 ? .78 : 1, spin: (i % 2 ? 1 : -1) * (.5 + depth), m });
   };
   // small stars along the track
   const step = ph ? 24 : 34;
@@ -160,7 +197,7 @@ function buildRibbon() {
     const [x, y] = P(xy[id]), n = shots[id] || 0;
     add(x, y, (ph ? 16 : 20) + Math.min(n, 10) * (ph ? 2.4 : 3.2), n >= 6 ? "candy" : "silver");
   }
-  ribbon.insertAdjacentHTML("beforeend", stars.map(st => `<g><path d="M0 -11 L3.2 -3.6 L11 -3.4 L4.9 1.6 L7 9.4 L0 5 L-7 9.4 L-4.9 1.6 L-11 -3.4 L-3.2 -3.6 Z" fill="url(#${st.m})" stroke="rgba(60,60,70,.35)" stroke-width=".5"/><path d="M0 -11 L0 5 M-11 -3.4 L4.9 1.6 M11 -3.4 L-4.9 1.6" stroke="rgba(255,255,255,.5)" stroke-width=".4"/></g>`).join(""));
+  ribbon.insertAdjacentHTML("beforeend", stars.map(starSVG).join(""));
   const gs = ribbon.querySelectorAll(":scope > g:not(.clines)"); stars.forEach((st, j) => st.g = gs[j]);
 }
 buildRibbon();
@@ -175,7 +212,7 @@ function drawLanding(y, vel) {
     // stars drift outwards (deeper ones faster) and spin with the speed of the scroll
     const dx = (s.x - cx) * q * .9 * s.depth, dy = (s.y - cy) * q * .9 * s.depth - q * 260 * s.depth;
     const px = calm ? 0 : pointer[0] * 30 * s.depth, py = calm ? 0 : pointer[1] * 20 * s.depth;
-    s.g.setAttribute("transform", `translate(${(s.x + dx + px).toFixed(1)} ${(s.y + dy + py).toFixed(1)}) rotate(${(s.rot + (calm ? 0 : spinAcc * s.spin)).toFixed(1)}) scale(${(s.s * (1 - q * .3)).toFixed(3)})`);
+    s.g.setAttribute("transform", `translate(${(s.x + dx + px).toFixed(1)} ${(s.y + dy + py).toFixed(1)}) rotate(${(s.rot + (calm ? 0 : spinAcc * s.spin)).toFixed(1)}) scale(${(s.s * s.lv * (1 - q * .3)).toFixed(3)})`);
   }
   $$(".fl").forEach(f => {
     const dpt = +f.dataset.depth;

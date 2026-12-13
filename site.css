@@ -501,3 +501,5 @@ h1, .card h3, .tlabel, .ghead h2, .bigname, .gcap b, .grid h2, .lb figcaption b 
               linear-gradient(115deg, rgba(0,0,0,.18), transparent 45%, rgba(0,0,0,.12));
   opacity: var(--glare, 0);
 }
+#tk[role="button"] { cursor: pointer; }
+#tk:focus-visible { outline: 2px solid var(--accent); outline-offset: 8px; }

@@ -550,7 +550,9 @@ function paperFilter(id, seed) {
     <feComposite in="shaded" in2="d" operator="arithmetic" k1="0" k2="0" k3="1" k4="0"/>
   </filter>`;
 }
-document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${paperFilter("crT", 19)}</svg>`);
+document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${paperFilter("crT", 19)}${paperFilter("crK", 7)}</svg>`);
+// the ticket gets a few big, soft creases rather than fine noise
+$("#crK").querySelectorAll("feTurbulence").forEach((t, j) => t.setAttribute("baseFrequency", j ? ".011 .014" : ".014"));
 const paperOf = id => { const f = $("#" + id); return { disp: f.querySelector("feDisplacementMap"), lights: [...f.querySelectorAll("feDiffuseLighting, feSpecularLighting")], mix: f.querySelector("feComposite:last-child") }; };
 // c = 0 flat .. 1 balled up
 function scrunch(F, c) {
@@ -600,10 +602,33 @@ function drawTicket() {
 
 // the ticket tilts toward the cursor like a card in your hand, with light sliding across the paper
 const tilt = { x: 0, y: 0, gx: 50, gy: 30 };
+// click the ticket to crumple it into a ball; click again to smooth it out
+const crum = { want: 0, c: 0, shown: -1, F: null };
+function crumpleXf() { const c = crum.c; return c < .002 ? "" : ` rotate(${(-24 * c).toFixed(2)}deg) scale(${(1 - .5 * c).toFixed(3)})`; }
+function crumpleTicket(fold) {
+  if (lastTq < .84) crum.want = 0; // folding it back up by scrolling smooths it out first
+  crum.c = calm ? crum.want : crum.c + (crum.want - crum.c) * .14;
+  if (Math.abs(crum.c - crum.want) < .002) crum.c = crum.want;
+  if (Math.abs(crum.c - crum.shown) < .002) return; crum.shown = crum.c;
+  crum.F ||= paperOf("crK");
+  scrunch(crum.F, crum.c * .7);
+  fold.style.filter = crum.c < .002 ? "" : "url(#crK) drop-shadow(0 30px 40px rgba(0,0,0,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.4))";
+  tk.setAttribute("aria-pressed", String(crum.want === 1));
+}
+tk.setAttribute("role", "button"); tk.setAttribute("tabindex", "0"); tk.setAttribute("aria-label", "crumple the ticket"); tk.setAttribute("aria-pressed", "false");
+const toggleCrumple = () => {
+  if (lastTq < .84) return;
+  crum.want = crum.want ? 0 : 1;
+  const b = $("#cur b"); if (b) b.textContent = crum.want ? "Smooth it out" : "Crumple"; // the label would otherwise wait for the next hover
+};
+tk.addEventListener("click", toggleCrumple);
+tk.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleCrumple(); } });
 function tiltTicket() {
   const fold = tk.querySelector(".tkfold"); if (!fold) return;
   const sec = $("#ticket").getBoundingClientRect();
-  if (sec.bottom < 0 || sec.top > innerHeight || !fine || calm) return;
+  if (sec.bottom < 0 || sec.top > innerHeight) return;
+  crumpleTicket(fold);
+  if (!fine || calm) { fold.style.transform = crumpleXf().trim(); return; }
   const r = tk.getBoundingClientRect(), live = curPos.tx > -50;
   // -1..1 across the ticket, a little beyond its edges still counts
   const nx = live ? clamp((curPos.tx - (r.left + r.width / 2)) / (r.width * .9), -1, 1) : 0;
@@ -612,7 +637,7 @@ function tiltTicket() {
   tilt.x = lerp(tilt.x, ny * -11, k); tilt.y = lerp(tilt.y, nx * 14, k);
   tilt.gx = lerp(tilt.gx, 50 + nx * 45, k); tilt.gy = lerp(tilt.gy, 40 + ny * 45, k);
   const open = clamp((lastTq - .7) / .2, 0, 1); // only once it has unfolded
-  fold.style.transform = `perspective(900px) rotateX(${(tilt.x * open).toFixed(2)}deg) rotateY(${(tilt.y * open).toFixed(2)}deg)`;
+  fold.style.transform = `perspective(900px) rotateX(${(tilt.x * open).toFixed(2)}deg) rotateY(${(tilt.y * open).toFixed(2)}deg)` + crumpleXf();
   fold.style.setProperty("--gx", tilt.gx.toFixed(1) + "%"); fold.style.setProperty("--gy", tilt.gy.toFixed(1) + "%");
   fold.style.setProperty("--glare", (open * (.35 + .65 * Math.min(1, Math.hypot(nx, ny)))).toFixed(3));
 }
@@ -621,7 +646,7 @@ function tiltTicket() {
 const pile = $("#pile"), gal = $("#photos");
 const rnd = i => { const x = Math.sin(i * 91.17 + 3.7) * 24634.6345; return x - Math.floor(x); };
 pile.innerHTML = photos.map((p, i) => `<button class="ph" data-i="${i}" aria-label="${esc(p.cap)}, photo ${i + 1} of ${photos.length}"><img data-src="${esc(p.src)}" alt="" decoding="async"></button>`).join("");
-const phEls = [...pile.children], phR = photos.map((_, i) => (rnd(i) - .5) * 4), phY = photos.map((_, i) => (rnd(i + 99) - .5) * 24);
+const phEls = [...pile.children];
 pile.addEventListener("click", e => { const b = e.target.closest(".ph"); if (b) openLb(photos.map((p, j) => ({ src: p.src, cap: p.cap, num: `${pad(j + 1, 3)} / ${photos.length}` })), +b.dataset.i); });
 function loadPh(el) {
   const img = el.firstChild; if (img.getAttribute("src")) return;
@@ -640,7 +665,6 @@ function drawGallery(vel) {
   gT = gT === null || calm || Math.abs(want - gT) > 12 ? want : gT + (want - gT) * (1 - Math.exp(-dt / 160));
   const W = innerWidth, t = gT; // photo 0 is already down when you arrive
   const pileX = phone() ? W * .05 : W * .07, shift = phone() ? 9 : 24;
-  const skew = calm ? 0 : clamp(vel * -6, -6, 6); // fast scrolling leans the ones in flight a little
   const FLY = 1.8; // each photo takes this many photos' worth of scroll to slide in, so two are in flight at once
   for (let i = 0; i < phEls.length; i++) {
     const el = phEls[i], u = t - (i + 1);
@@ -648,10 +672,11 @@ function drawGallery(vel) {
     loadPh(el);
     if (u < -.6 && phEls[i + 3]) loadPh(phEls[i + 3]);
     el.style.display = "block";
-    let x, rot, s = 1, o = 1, sk = 0;
-    if (u < 0) { const e = easeInOut(clamp(1 + u / FLY, 0, 1)); x = lerp(W + 60, pileX, e); rot = lerp(5, phR[i], e); sk = skew * (1 - e); s = lerp(1.04, 1, e); }
-    else { x = pileX - Math.min(u, 9) * shift; rot = phR[i] - Math.min(u, 9) * .6; s = 1 - Math.min(u, 9) * .035; o = u > 6 ? clamp(1 - (u - 6) / 3, 0, 1) : 1; }
-    el.style.transform = `translate3d(${x.toFixed(1)}px, ${(phY[i] * (u < 0 ? clamp(1 + u / FLY, 0, 1) : 1)).toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) skewX(${sk.toFixed(2)}deg) scale(${s.toFixed(3)})`;
+    // straight and level: photos slide in flat and stack, no tilt or lean (it made people dizzy)
+    let x, s = 1, o = 1;
+    if (u < 0) { const e = easeInOut(clamp(1 + u / FLY, 0, 1)); x = lerp(W + 60, pileX, e); s = lerp(1.04, 1, e); }
+    else { x = pileX - Math.min(u, 9) * shift; s = 1 - Math.min(u, 9) * .035; o = u > 6 ? clamp(1 - (u - 6) / 3, 0, 1) : 1; }
+    el.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0) scale(${s.toFixed(3)})`;
     el.style.opacity = o.toFixed(3); el.style.zIndex = i;
   }
   const top = clamp(Math.floor(t + .5) - 1, 0, photos.length - 1);
@@ -713,6 +738,7 @@ const curLabel = t => {
   if (t.closest("a, button, summary")) return "Click";
   if (t.closest(".map")) return "Scroll to ride";
   if (t.closest(".landing")) return "Scroll ↓";
+  if (t.closest("#tk") && lastTq >= .84) return crum.want ? "Smooth it out" : "Crumple";
   if (t.closest(".tstage")) return "Scroll to flatten";
   return "";
 };

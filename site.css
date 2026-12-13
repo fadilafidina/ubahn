@@ -92,7 +92,6 @@ h1 .u { color: var(--accent); }
 .map .net path.s { stroke-dasharray: 2 5; }
 .map .ghost path { fill: none; stroke: #c9cacd; stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
 .map .today path { fill: none; stroke-width: 4; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; transition: opacity .4s; }
-.map .done path { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 4; }
 .map .dot { fill: var(--surface); stroke: var(--ink); vector-effect: non-scaling-stroke; stroke-width: 1.5; cursor: pointer; }
 .map .dot.seen { fill: var(--ink); }
 .map .dot.other { fill: #c9cacd; stroke: none; }

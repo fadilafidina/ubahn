@@ -242,7 +242,7 @@ function drawLanding(y, vel) {
 })();
 // ---------- 2. the ride ----------
 const map = $("#map");
-map.innerHTML = `<g class="net"></g><g class="ghost"></g><g class="today"></g><g class="done"></g><g class="dots"></g><g class="lbls"></g>
+map.innerHTML = `<g class="net"></g><g class="ghost"></g><g class="today"></g><g class="dots"></g><g class="lbls"></g>
   <g class="rider"><circle class="pulse" r="1"/><g class="train"><rect x="-16" y="-7" width="32" height="14" fill="var(--accent)"/><rect x="-16" y="-7" width="32" height="14" fill="none" stroke="#fff" stroke-width="1.5"/><rect x="5" y="-4" width="7" height="8" fill="#fff"/><text x="-9" y="4.5" font-size="11" font-weight="700" fill="#fff" font-family="Inter Tight, sans-serif">U</text></g><g class="crow"><ellipse cx="0" cy="0" rx="13" ry="2.6" fill="rgba(0,0,0,.18)"/><image href="/cutouts/crow.png" x="-18" y="-31" width="52" height="32"/></g></g>`;
 const G = n => map.querySelector("." + n);
 const pathD = pts => "M" + pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L");
@@ -394,14 +394,6 @@ addEventListener("keydown", e => {
 
 // geometry helpers
 function bbox(pts) { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
-// the points of pts up to fraction f of its length, ending exactly at along(pts, f)
-function alongTrail(pts, f) {
-  let L = 0; const seg = [];
-  for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); L += l; }
-  let d = f * L; const out = [pts[0]];
-  for (let i = 0; i < seg.length && d > seg[i]; i++) { out.push(pts[i + 1]); d -= seg[i]; }
-  out.push(along(pts, f)); return out;
-}
 function along(pts, f) {
   if (pts.length < 2) return [...pts[0]];
   const seg = []; let L = 0;
@@ -434,7 +426,7 @@ function riderAt(p) {
   if (b && b.t === "stop" && b.di === a.di) {
     const pts = roundPts(a.d._ride.seq.slice(a.si, b.si + 1).map(s => xy[s.id]));
     const g = smooth(clamp((f - .18) / .64, 0, 1)); // linger at each station, glide in between
-    return { pos: along(pts, g), trail: alongTrail(pts, g), from: a.si, di: a.di, moving: g > 0 && g < 1, dir: pts.at(-1)[0] - pts[0][0] };
+    return { pos: along(pts, g), from: a.si, di: a.di, moving: g > 0 && g < 1, dir: pts.at(-1)[0] - pts[0][0] };
   }
   return { pos: xy[a.id], from: a.si, di: a.di, moving: false };
 }
@@ -498,13 +490,6 @@ function drawRide(now) {
       t.setAttribute("class", "lbl" + (isNow ? " now" : ""));
     }
   }
-  // the dotted trail of today so far
-  if (ri && ns.t === "stop") {
-    // ridden so far: the rounded track up to the last station left, then the stretch the rider has covered
-    const pts = roundPts(ns.d._ride.seq.slice(0, (ri.from ?? 0) + 1).map(s => xy[s.id])).concat(ri.trail ? ri.trail.slice(1) : []);
-    G("done").innerHTML = `<path d="${pathD(pts)}"/>`;
-  }
-  else G("done").innerHTML = "";
   // rider
   const r = G("rider");
   if (!ri) r.style.display = "none";

@@ -488,11 +488,12 @@ function goToStop(k) {
   if (calm.matches || !dist) { setProgress(to); wantCard(); return; }
   hideCard();
   const dur = Math.min(900 + dist * 550, 3000), t0 = performance.now();
+  window.sfx?.ride(dur);
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; // ease in and out (cubic)
   const step = now => {
     const t = Math.min((now - t0) / dur, 1);
     setProgress(from + (to - from) * ease(t));
-    if (t < 1) tween = requestAnimationFrame(step); else { tween = 0; moving = 0; placeWalker(); wantCard(); }
+    if (t < 1) tween = requestAnimationFrame(step); else { tween = 0; moving = 0; placeWalker(); wantCard(); window.sfx?.arrive(); }
   };
   tween = requestAnimationFrame(step);
 }

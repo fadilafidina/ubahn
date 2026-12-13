@@ -242,14 +242,48 @@ map.innerHTML = `<g class="net"></g><g class="ghost"></g><g class="today"></g><g
   <g class="rider"><circle class="pulse" r="1"/><g class="train"><rect x="-16" y="-7" width="32" height="14" fill="var(--accent)"/><rect x="-16" y="-7" width="32" height="14" fill="none" stroke="#fff" stroke-width="1.5"/><rect x="5" y="-4" width="7" height="8" fill="#fff"/><text x="-9" y="4.5" font-size="11" font-weight="700" fill="#fff" font-family="Inter Tight, sans-serif">U</text></g><g class="crow"><ellipse cx="0" cy="0" rx="13" ry="2.6" fill="rgba(0,0,0,.18)"/><image href="/cutouts/crow.png" x="-18" y="-31" width="52" height="32"/></g></g>`;
 const G = n => map.querySelector("." + n);
 const pathD = pts => "M" + pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L");
+// Rounded track: every bend becomes a curve, like rails. The radius is wide on gentle bends and tight on
+// sharp ones, so the line never strays more than ~DEV map units from the station dot at the corner.
+const DEV = 12, RMAX = 150;
+function corners(pts) {
+  const out = [];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [p, v, n] = [pts[i - 1], pts[i], pts[i + 1]];
+    const l1 = Math.hypot(v[0] - p[0], v[1] - p[1]), l2 = Math.hypot(n[0] - v[0], n[1] - v[1]);
+    if (!l1 || !l2) continue;
+    const u1 = [(v[0] - p[0]) / l1, (v[1] - p[1]) / l1], u2 = [(n[0] - v[0]) / l2, (n[1] - v[1]) / l2];
+    const half = Math.hypot(u2[0] - u1[0], u2[1] - u1[1]) / 2; // sin of half the turn
+    if (half < .01) continue;
+    const r = Math.min(RMAX, 2 * DEV / half, l1 * .45, l2 * .45);
+    out.push({ i, v, a: [v[0] - u1[0] * r, v[1] - u1[1] * r], c: [v[0] + u2[0] * r, v[1] + u2[1] * r] });
+  }
+  return out;
+}
+const f1 = p => p[0].toFixed(1) + "," + p[1].toFixed(1);
+function roundD(pts) {
+  if (pts.length < 3) return pathD(pts);
+  let d = "M" + f1(pts[0]);
+  for (const k of corners(pts)) d += "L" + f1(k.a) + "Q" + f1(k.v) + " " + f1(k.c);
+  return d + "L" + f1(pts.at(-1));
+}
+// the same rounded track as a dense list of points, for moving the rider along it
+function roundPts(pts) {
+  if (pts.length < 3) return pts.map(p => [...p]);
+  const out = [[...pts[0]]];
+  for (const k of corners(pts)) {
+    for (let j = 0; j <= 8; j++) { const t = j / 8, m = 1 - t; out.push([m * m * k.a[0] + 2 * m * t * k.v[0] + t * t * k.c[0], m * m * k.a[1] + 2 * m * t * k.v[1] + t * t * k.c[1]]); }
+  }
+  out.push([...pts.at(-1)]);
+  return out;
+}
 for (const [n, l] of Object.entries(C.lines)) {
   const pts = l.st.filter(id => xy[id]).map(id => xy[id]);
-  G("net").append(svgEl("path", { d: pathD(pts), class: l.s ? "s" : "" }));
+  G("net").append(svgEl("path", { d: roundD(pts), class: l.s ? "s" : "" }));
 }
 const dayGroups = DAYS0.map((d, di) => {
   const g = svgEl("g", { "data-day": di }), lg = svgEl("g", { "data-day": di });
   for (const leg of d._ride.legs) {
-    const d2 = pathD(leg.chain.map(id => xy[id]));
+    const d2 = roundD(leg.chain.map(id => xy[id]));
     G("ghost").append(svgEl("path", { d: d2 }));
     const L = leg.line && C.lines[leg.line];
     g.append(svgEl("path", { d: d2, stroke: L ? L.c : "#141414", "stroke-dasharray": L ? "" : "3 5" }));
@@ -356,6 +390,14 @@ addEventListener("keydown", e => {
 
 // geometry helpers
 function bbox(pts) { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+// the points of pts up to fraction f of its length, ending exactly at along(pts, f)
+function alongTrail(pts, f) {
+  let L = 0; const seg = [];
+  for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); L += l; }
+  let d = f * L; const out = [pts[0]];
+  for (let i = 0; i < seg.length && d > seg[i]; i++) { out.push(pts[i + 1]); d -= seg[i]; }
+  out.push(along(pts, f)); return out;
+}
 function along(pts, f) {
   if (pts.length < 2) return [...pts[0]];
   const seg = []; let L = 0;
@@ -386,11 +428,11 @@ function riderAt(p) {
   if (!a || a.t === "end") return null;
   if (a.t === "day") return { pos: xy[a.d._stops[0]?.id] || dayPts(a.d)[0], di: a.di, moving: false };
   if (b && b.t === "stop" && b.di === a.di) {
-    const pts = a.d._ride.seq.slice(a.si, b.si + 1).map(s => xy[s.id]);
+    const pts = roundPts(a.d._ride.seq.slice(a.si, b.si + 1).map(s => xy[s.id]));
     const g = smooth(clamp((f - .18) / .64, 0, 1)); // linger at each station, glide in between
-    return { pos: along(pts, g), di: a.di, moving: g > 0 && g < 1, dir: pts.at(-1)[0] - pts[0][0] };
+    return { pos: along(pts, g), trail: alongTrail(pts, g), from: a.si, di: a.di, moving: g > 0 && g < 1, dir: pts.at(-1)[0] - pts[0][0] };
   }
-  return { pos: xy[a.id], di: a.di, moving: false };
+  return { pos: xy[a.id], from: a.si, di: a.di, moving: false };
 }
 
 const cur = { p: 0, di: 0, cam: null, flip: 1 };
@@ -453,7 +495,11 @@ function drawRide(now) {
     }
   }
   // the dotted trail of today so far
-  if (ri && ns.t === "stop") { const pts = ns.d._ride.seq.slice(0, (riderAt(p) && steps[i].t === "stop" ? steps[i].si : 0) + 1).map(s => xy[s.id]); pts.push(ri.pos); G("done").innerHTML = `<path d="${pathD(pts)}"/>`; }
+  if (ri && ns.t === "stop") {
+    // ridden so far: the rounded track up to the last station left, then the stretch the rider has covered
+    const pts = roundPts(ns.d._ride.seq.slice(0, (ri.from ?? 0) + 1).map(s => xy[s.id])).concat(ri.trail ? ri.trail.slice(1) : []);
+    G("done").innerHTML = `<path d="${pathD(pts)}"/>`;
+  }
   else G("done").innerHTML = "";
   // rider
   const r = G("rider");

@@ -669,7 +669,7 @@ function ensureMetal() { if (!$("#metaldefs")) document.body.insertAdjacentHTML(
 // The landing page: pins stuck into the paper bits, and loose clips, stars, keys and pins around the edges.
 function landing() {
   const desk = $("#desk"); if (!desk || desk.dataset.done) return; desk.dataset.done = 1;
-  ensureMetal();
+  ensureMetal(); starU(desk);
   const stuck = { ticket: "pingold", sticky: "pinstar", roundel: "pinsilver", pola1: "pincopper", pola2: "pingold", clock: "pinsilver" };
   for (const [k, p] of Object.entries(stuck)) desk.querySelector(`[data-piece="${k}"]`)?.insertAdjacentHTML("beforeend", `<span class="pinon">${PINS[p]}</span>`);
   const loose = [["clip", 19, 12, 30], ["star", 36, 14, -10], ["pinsilver", 62, 10, 0], ["starb", 68, 26, 20], ["key", 15, 54, -30], ["pingold", 91, 24, 0], ["clipb", 90, 56, -20],
@@ -682,6 +682,29 @@ function landing() {
     t.style.left = x + "%"; t.style.top = y + "%"; t.style.setProperty("--r", r + "deg");
     desk.append(t); draggable(t, "desk:" + i);
   });
+}
+// A big script "U" traced in metal stars behind the title: stars swell on the downstrokes and taper at the ends.
+const U_PATH = "M455 300 C470 175 640 150 640 290 C640 430 560 570 585 700 C610 830 770 850 865 735 C945 640 985 430 1015 215 C1000 420 955 640 985 800 C1005 905 1085 905 1150 830"; // drawn narrow, stretched wider on big screens
+function starU(desk) {
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "staru"); svg.setAttribute("aria-hidden", "true");
+  const phone = matchMedia("(max-width: 700px)").matches, wide = phone ? 1 : 1.55, big = phone ? 1.5 : 1;
+  svg.setAttribute("viewBox", phone ? "390 120 820 820" : "150 120 1300 820"); svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("fill", "none");
+  let k = 0; p.setAttribute("d", U_PATH.replace(/-?\d+(\.\d+)?/g, n => (k++ % 2 ? n : Math.round(800 + (n - 800) * wide))));
+  svg.append(p); desk.prepend(svg);
+  const L = p.getTotalLength(), metals = ["silver", "silver", "silver", "brass"];
+  let out = "", d = 0, i = 0;
+  while (d < L) {
+    const a = p.getPointAtLength(d), b = p.getPointAtLength(Math.min(L, d + 4));
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1, down = Math.max(0, (b.y - a.y) / len);
+    const ends = Math.min(1, d / 160, (L - d) / 160);
+    const sz = ((9 + 36 * down * down) * (.35 + .65 * ends) + 4) * big;
+    const rot = ((i * 47) % 72) - 36;
+    out += `<g transform="translate(${a.x.toFixed(1)} ${a.y.toFixed(1)}) rotate(${rot}) scale(${(sz / 22).toFixed(2)})"><path d="M0 -11 L3.2 -3.6 L11 -3.4 L4.9 1.6 L7 9.4 L0 5 L-7 9.4 L-4.9 1.6 L-11 -3.4 L-3.2 -3.6 Z" fill="url(#${metals[i % 4]})" stroke="rgba(60,50,30,.4)" stroke-width=".5"/><path d="M0 -11 L0 5 M-11 -3.4 L4.9 1.6 M11 -3.4 L-4.9 1.6" stroke="rgba(255,255,255,.45)" stroke-width=".4"/></g>`;
+    d += sz * .95 + 3; i++;
+  }
+  p.remove(); svg.innerHTML = out;
 }
 function trinkets() {
   const box = $("#polas"); if (!box) return;

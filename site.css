@@ -481,3 +481,14 @@ body { background: var(--sheet), var(--bg); }
 /* day names are one long word: cap them so THURSDAY fits the 400px card (about 4.8em wide in caps) */
 .daycard h3 { font-size: clamp(44px, 5.2vw, 72px); }
 @media (max-width: 760px) { .daycard h3 { font-size: min(56px, 16vw); } }
+
+/* ---------- voice: everything lowercase except titles ---------- */
+body, dialog { text-transform: lowercase; }
+/* titles stay in caps */
+h1, .card h3, .tlabel, .ghead h2, .bigname, .gcap b, .grid h2, .lb figcaption b { text-transform: uppercase; }
+/* labels, buttons and map names that were set in caps go lowercase too */
+.eyebrow, .fact summary, .days button, .pill, .hudbtn, .thint, .endlinks, .map .lbl, .cur b { text-transform: lowercase; letter-spacing: 0; }
+/* line codes and the ticket are real objects: leave their casing alone */
+.chip, .ticket, .tk-fields .lines i { text-transform: none; }
+/* sentences sit on their own lines instead of ending in full stops */
+.note, .fact p { white-space: pre-line; }

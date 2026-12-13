@@ -13,6 +13,9 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = t => t * t * (3 - 2 * t);
 const easeOut = t => 1 - Math.pow(1 - t, 3);
 const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+// no full stops: drop the one at the end, and put each later sentence on its own line
+// (only after a word of 2+ letters or a number, so initials like "Rainer G. Rümmler" stay intact)
+const unstop = t => String(t ?? "").replace(/([A-Za-zÀ-ÿ]{2}|[0-9)'’])\.\s+(?=[A-ZÀ-Þ0-9'‘"“])/g, "$1\n").replace(/\.\s*$/, "");
 const src = p => /^(\/|https?:)/.test(p) ? p : "/" + p;
 const pad = (n, w = 2) => String(n).padStart(w, "0");
 const svgEl = (tag, attrs = {}) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
@@ -325,8 +328,8 @@ $("#steps").innerHTML = steps.map((s, i) => {
   }
   if (s.t === "end") return `<li class="step" data-i="${i}"><article class="card endcard">
       <p class="eyebrow"><span>End of the line</span><span>${linesRidden.size} lines</span></p>
-      <h3>That's the ride.</h3>
-      <p class="note">${visitedIds.size} stations over ${DAYS0.length} days. Keep scrolling for the ticket, then every photo.</p>
+      <h3>That's the ride</h3>
+      <p class="note">${visitedIds.size} stations over ${DAYS0.length} days\nkeep scrolling for the ticket, then every photo</p>
       <p class="endlinks"><a href="#photos">Skip to the photos ↓</a><a href="#ride">Back to day one ↑</a></p>
     </article></li>`;
   const f = s.info, ph = f.photos, n = s.d._stops.length, show = ph.slice(0, phone() ? 4 : 5);
@@ -334,8 +337,8 @@ $("#steps").innerHTML = steps.map((s, i) => {
     <p class="eyebrow"><span>${esc(s.d.title)}</span><span>${pad(s.k + 1)} / ${pad(n)}</span></p>
     <h3 lang="de">${esc(f.name)}</h3>
     ${f.lines.length ? `<div class="chips">${chipHTML(f.lines)}</div>` : ""}
-    ${f.note ? `<p class="note">${esc(f.note)}</p>` : ""}
-    ${f.fact ? `<details class="fact"><summary>Fun fact</summary><p>${esc(f.fact)}</p></details>` : ""}
+    ${f.note ? `<p class="note">${esc(unstop(f.note))}</p>` : ""}
+    ${f.fact ? `<details class="fact"><summary>Fun fact</summary><p>${esc(unstop(f.fact))}</p></details>` : ""}
     ${ph.length ? `<div class="thumbs">${show.map((p, j) => `<button data-st="${i}" data-j="${j}" aria-label="Open photo ${j + 1} of ${ph.length}"><img src="${esc(p)}" alt="" loading="lazy">${j === show.length - 1 && ph.length > show.length ? `<span class="more">+${ph.length - show.length}</span>` : ""}</button>`).join("")}</div>` : ""}
   </article></li>`;
 }).join("");

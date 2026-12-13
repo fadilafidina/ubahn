@@ -1,6 +1,6 @@
-/* U-Bahn v2: liminal white, chrome, one accent. */
+/* U-Bahn v2: paper, ink, one colour - strong red. */
 :root {
-  --accent: #c1121f;          /* cherry red (default); swatches in the nav swap it */
+  --accent: #c1121f;          /* cherry red: the one brand colour */
   --bg: #f2f1ee;              /* liminal off-white */
   --bg2: #e7e6e2;
   --surface: #fbfbfa;
@@ -366,7 +366,7 @@ dialog { border: 0; padding: 0; max-width: none; max-height: none; }
 .ticket { width: min(380px, 78vw); container-type: inline-size; will-change: transform, filter; }
 .tkin {
   position: relative; aspect-ratio: .84; padding: 4.5cqw 15cqw 0 5cqw; overflow: hidden;
-  font-family: "Roboto Condensed", "Arial Narrow", sans-serif; color: #2b2b2b;
+  font-family: "Inter Tight", sans-serif; color: #2b2b2b;
   background:
     radial-gradient(circle at 78% 50%, transparent 13cqw, rgba(120,150,150,.13) 13.4cqw, transparent 14cqw, transparent 17cqw, rgba(120,150,150,.12) 17.4cqw, transparent 18cqw),
     radial-gradient(circle at 18% 10%, transparent 9cqw, rgba(120,150,150,.12) 9.4cqw, transparent 10cqw, transparent 13cqw, rgba(120,150,150,.1) 13.4cqw, transparent 14cqw),
@@ -383,18 +383,18 @@ dialog { border: 0; padding: 0; max-width: none; max-height: none; }
   transition: opacity .2s, transform .3s cubic-bezier(.3,1.5,.5,1);
 }
 .tk-stamp.on { opacity: .85; transform: none; }
-.tk-title { font: 500 8.6cqw/1 "Roboto Condensed", sans-serif; letter-spacing: -.01em; color: #1d1d1d; }
+.tk-title { font: 500 8.6cqw/1 "Inter Tight", sans-serif; letter-spacing: -.01em; color: #1d1d1d; }
 .tk-sub { font-size: 4.2cqw; margin-top: 1.2cqw; color: #444; }
 .tk-fields { display: grid; grid-template-columns: 1fr auto; gap: 1.6cqw 4cqw; margin-top: 5cqw; font-size: 4.6cqw; letter-spacing: .03em; }
 .tk-fields b { font-weight: 500; }
-.tk-fields .big { font: 700 11cqw/1 "Roboto Condensed", sans-serif; color: var(--accent); letter-spacing: -.02em; }
+.tk-fields .big { font: 700 11cqw/1 "Inter Tight", sans-serif; color: var(--accent); letter-spacing: -.02em; }
 .tk-fields .r { text-align: right; }
 .tk-fields .lines { display: flex; gap: 1cqw; flex-wrap: wrap; justify-content: flex-end; }
 .tk-fields .lines i { font: 700 3.4cqw/1 "Inter Tight", sans-serif; font-style: normal; color: #fff; padding: .6cqw 1cqw; }
 .tk-fine { position: absolute; left: 5cqw; right: 15cqw; bottom: 13cqw; font-size: 2.6cqw; line-height: 1.25; color: #555; padding-top: 2cqw; border-top: .3cqw solid rgba(0,0,0,.12); }
-.tk-num { position: absolute; left: 0; right: 10cqw; bottom: 0; height: 9cqw; padding-left: 5cqw; display: flex; align-items: center; font: 500 4.8cqw/1 "Roboto Condensed", monospace; letter-spacing: .12em; background: linear-gradient(90deg, rgba(240,150,60,.55) 0 48%, transparent 48%); }
+.tk-num { position: absolute; left: 0; right: 10cqw; bottom: 0; height: 9cqw; padding-left: 5cqw; display: flex; align-items: center; font: 500 4.8cqw/1 "DotGothic16", monospace; letter-spacing: .12em; background: linear-gradient(90deg, rgba(240,150,60,.55) 0 48%, transparent 48%); }
 .tk-strip { position: absolute; top: 0; right: 0; bottom: 0; width: 10cqw; background: linear-gradient(180deg, #f6a24a, #f08a2c); display: grid; place-items: center; }
-.tk-strip span { writing-mode: vertical-rl; transform: rotate(180deg); font: 500 3.2cqw/1 "Roboto Condensed", sans-serif; color: #fff; letter-spacing: .06em; white-space: nowrap; }
+.tk-strip span { writing-mode: vertical-rl; transform: rotate(180deg); font: 500 3.2cqw/1 "Inter Tight", sans-serif; color: #fff; letter-spacing: .06em; white-space: nowrap; }
 
 /* the title gets crumpled too */
 h1 { will-change: filter, transform; transform-origin: 30% 60%; }
@@ -460,3 +460,20 @@ body { background: var(--sheet), var(--bg); }
 /* stars sit on three depth levels: far ones are small and hazy, near ones crisp with a shadow */
 .ribbon .star.far { opacity: .5; }
 .ribbon .star.mid { opacity: .9; }
+
+/* =========================================================
+   v2: one red, no switcher. Type: Inter Tight for everything,
+   DotGothic16 only for counters, stats and hints.
+   ========================================================= */
+:root { --dot: "DotGothic16", monospace; }
+.nav { grid-template-columns: 1fr auto 1fr; }
+.brand { white-space: nowrap; }
+
+/* departure-board voice for numbers */
+#stats { font-family: var(--dot); font-size: 13px; font-weight: 400; letter-spacing: .02em; }
+.count { font-family: var(--dot); font-weight: 400; font-size: 14px; letter-spacing: .04em; }
+.eyebrow span:last-child { font-family: var(--dot); font-weight: 400; letter-spacing: .04em; }
+.thint, .gnum { font-family: var(--dot); font-weight: 400; letter-spacing: .06em; }
+
+/* German names break where German breaks them, not mid-letter */
+.card h3 { overflow-wrap: normal; hyphens: auto; -webkit-hyphens: auto; }

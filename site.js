@@ -17,17 +17,7 @@ const src = p => /^(\/|https?:)/.test(p) ? p : "/" + p;
 const pad = (n, w = 2) => String(n).padStart(w, "0");
 const svgEl = (tag, attrs = {}) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
 
-// ---------- accent colour ----------
-const ACCENTS = [["Cherry red", "#c1121f"], ["Signal red", "#ff3b1f"], ["Uranium pink", "#e0007a"], ["Ultramarine", "#2438d6"]];
-function setAccent(c) {
-  document.documentElement.style.setProperty("--accent", c);
-  $$("#accents button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c === c)));
-  try { localStorage.setItem("ubahn-v2-accent", c); } catch { }
-}
-$("#accents").innerHTML = ACCENTS.map(([n, c]) => `<button data-c="${c}" style="--c:${c}" title="${n}" aria-label="${n}"></button>`).join("");
-$("#accents").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setAccent(b.dataset.c); });
-let saved = null; try { saved = localStorage.getItem("ubahn-v2-accent"); } catch { }
-setAccent(ACCENTS.some(a => a[1] === saved) ? saved : ACCENTS[0][1]);
+// one brand colour, no switcher: U-Bahn yellow (set in site.css)
 
 // ---------- data ----------
 const norm = s => typeof s === "string" ? { id: s } : s;
@@ -298,7 +288,7 @@ $("#steps").innerHTML = steps.map((s, i) => {
   const f = s.info, ph = f.photos, n = s.d._stops.length, show = ph.slice(0, phone() ? 4 : 5);
   return `<li class="step" data-i="${i}"><article class="card">
     <p class="eyebrow"><span>${esc(s.d.title)}</span><span>${pad(s.k + 1)} / ${pad(n)}</span></p>
-    <h3>${esc(f.name)}</h3>
+    <h3 lang="de">${esc(f.name)}</h3>
     ${f.lines.length ? `<div class="chips">${chipHTML(f.lines)}</div>` : ""}
     ${f.note ? `<p class="note">${esc(f.note)}</p>` : ""}
     ${f.fact ? `<details class="fact"><summary>Fun fact</summary><p>${esc(f.fact)}</p></details>` : ""}
@@ -637,7 +627,6 @@ const curLabel = t => {
   if (t.closest("#lb img, #lb figure")) return "Close";
   if (t.closest("#days button, .daylist button")) return "Go";
   if (t.closest("#ridertog")) return "Swap rider";
-  if (t.closest("#accents button")) return "Recolour";
   if (t.closest("a[href='#ride'], .cue")) return "Ride ↓";
   if (t.closest("a[href='#photos']")) return "Photos ↓";
   if (t.closest("a[href='#top']")) return "Top ↑";

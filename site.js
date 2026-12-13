@@ -16,6 +16,8 @@ const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 // no full stops: drop the one at the end, and put each later sentence on its own line
 // (only after a word of 2+ letters or a number, so initials like "Rainer G. Rümmler" stay intact)
 const unstop = t => String(t ?? "").replace(/([A-Za-zÀ-ÿ]{2}|[0-9)'’])\.\s+(?=[A-ZÀ-Þ0-9'‘"“])/g, "$1\n").replace(/\.\s*$/, "");
+// titles are set in caps by CSS, which turns ß into "SS"; the capital ẞ keeps Samariterstraße looking like its sign
+const capSS = t => String(t ?? "").replace(/ß/g, "ẞ");
 const src = p => /^(\/|https?:)/.test(p) ? p : "/" + p;
 const pad = (n, w = 2) => String(n).padStart(w, "0");
 const svgEl = (tag, attrs = {}) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
@@ -335,7 +337,7 @@ $("#steps").innerHTML = steps.map((s, i) => {
   const f = s.info, ph = f.photos, n = s.d._stops.length, show = ph.slice(0, phone() ? 4 : 5);
   return `<li class="step" data-i="${i}"><article class="card">
     <p class="eyebrow"><span>${esc(s.d.title)}</span><span>${pad(s.k + 1)} / ${pad(n)}</span></p>
-    <h3 lang="de">${esc(f.name)}</h3>
+    <h3 lang="de">${esc(capSS(f.name))}</h3>
     ${f.lines.length ? `<div class="chips">${chipHTML(f.lines)}</div>` : ""}
     ${f.note ? `<p class="note">${esc(unstop(f.note))}</p>` : ""}
     ${f.fact ? `<details class="fact"><summary>Fun fact</summary><p>${esc(unstop(f.fact))}</p></details>` : ""}
@@ -367,7 +369,7 @@ let bigShown = null;
 function bigName(text) {
   if (text === bigShown) return; bigShown = text;
   const el = $("#bigname"); el.classList.add("swap");
-  clearTimeout(bigName.t); bigName.t = setTimeout(() => { el.textContent = text; el.style.fontSize = Math.min(innerWidth * (phone() ? .19 : .13), innerWidth * .95 / (text.length * .6)).toFixed(0) + "px"; el.classList.remove("swap"); }, calm ? 0 : 180);
+  clearTimeout(bigName.t); bigName.t = setTimeout(() => { el.textContent = capSS(text); el.style.fontSize = Math.min(innerWidth * (phone() ? .19 : .13), innerWidth * .95 / (text.length * .6)).toFixed(0) + "px"; el.classList.remove("swap"); }, calm ? 0 : 180);
 }
 
 // scroll positions where each step's card sits in the middle
@@ -636,7 +638,7 @@ function drawGallery(vel) {
   const top = clamp(Math.floor(t + .5) - 1, 0, photos.length - 1);
   if (top !== lastCap) {
     lastCap = top; const p = photos[top];
-    $("#gnum").textContent = `${pad(top + 1, 3)} / ${photos.length}`; $("#gname").textContent = p.cap; $("#gday").textContent = p.day;
+    $("#gnum").textContent = `${pad(top + 1, 3)} / ${photos.length}`; $("#gname").textContent = capSS(p.cap); $("#gday").textContent = p.day;
   }
 }
 
@@ -658,7 +660,7 @@ $("#gridin").addEventListener("click", e => { const b = e.target.closest("button
 // ---------- lightbox ----------
 const lb = { list: [], i: 0 };
 function showLb() {
-  const it = lb.list[lb.i]; $("#lbimg").src = it.src; $("#lbcap").textContent = it.cap; $("#lbnum").textContent = it.num || "";
+  const it = lb.list[lb.i]; $("#lbimg").src = it.src; $("#lbcap").textContent = capSS(it.cap); $("#lbnum").textContent = it.num || "";
   [lb.i - 1, lb.i + 1].forEach(j => { const n = lb.list[(j + lb.list.length) % lb.list.length]; if (n) new Image().src = n.src; });
   $("#lbprev").hidden = $("#lbnext").hidden = lb.list.length < 2;
 }

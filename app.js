@@ -714,21 +714,23 @@ function trinkets() {
   const rnd = i => { const x = Math.sin(i * 91.17 + 3.7) * 24634.6345; return x - Math.floor(x); };
   const list = ["star", "key", "starb", "clip", "pin", "starc", "keys", "star", "clipb", "starb", "star", "clip"];
   const n = matchMedia("(max-width: 700px)").matches ? 4 : Math.min(list.length, Math.max(6, Math.round(W * H / 70000)));
+  const placed = [];
   for (let i = 0; i < n; i++) {
     const k = list[i], t = document.createElement("div");
     t.className = "trinket t-" + k.replace(/[bc]$/, ""); t.innerHTML = TRINKETS[k]; t.setAttribute("aria-hidden", "true");
     // only drop a trinket in an empty gap between polaroids, never on top of a photo
-    const boxes = [...box.querySelectorAll(".pola")].filter(p => p.offsetParent).map(p => ({ x: p.offsetLeft, y: p.offsetTop, w: p.offsetWidth, h: p.offsetHeight }));
+    const boxes = [...box.querySelectorAll(".pola")].filter(p => p.offsetParent).map(p => { const m = .06 * Math.max(p.offsetWidth, p.offsetHeight); return { x: p.offsetLeft - m, y: p.offsetTop - m, w: p.offsetWidth + 2 * m, h: p.offsetHeight + 2 * m }; }); // padded for the tilt
     t.style.visibility = "hidden"; box.append(t);
     const sz = Math.max(t.offsetWidth, t.offsetHeight) * 1.15; // rotated, so allow for the diagonal
-    // scattered anywhere, may overlap a polaroid's border, but its middle never lands on the middle of a photo
-    const free = (x, y) => { const cx = x + sz / 2, cy = y + sz / 2; return !boxes.some(b => cx > b.x + b.w * .2 && cx < b.x + b.w * .8 && cy > b.y + b.h * .15 && cy < b.y + b.h * .78); };
+    // only in the gaps: never over any part of a polaroid (so captions always show) or another trinket
+    const free = (x, y) => ![...boxes, ...placed].some(b => x < b.x + b.w + 10 && x + sz > b.x - 10 && y < b.y + b.h + 10 && y + sz > b.y - 10);
     let spot = null;
-    for (let k = 0; k < 120 && !spot; k++) { const x = rnd(i * 7 + k) * (W - sz), y = rnd(i * 13 + k + 50) * (H - sz); if (free(x, y)) spot = [x, y]; }
+    for (let k = 0; k < 400 && !spot; k++) { const x = rnd(i * 7 + k) * (W - sz), y = rnd(i * 13 + k + 50) * (H - sz); if (free(x, y)) spot = [x, y]; }
     if (!spot) { t.remove(); continue; }
     t.style.visibility = "";
     t.style.left = spot[0].toFixed(0) + "px"; t.style.top = spot[1].toFixed(0) + "px";
     t.style.setProperty("--r", ((rnd(i + 20) - .5) * 120).toFixed(0) + "deg");
+    placed.push({ x: spot[0], y: spot[1], w: sz, h: sz });
     box.append(t); draggable(t, `trinket:${i}`);
   }
 }

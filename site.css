@@ -477,3 +477,4 @@ body { background: var(--sheet), var(--bg); }
 
 /* German names break where German breaks them, not mid-letter */
 .card h3 { overflow-wrap: normal; hyphens: auto; -webkit-hyphens: auto; }
+@media (max-width: 760px) { #stats { font-size: 12px; } .corner.bl { max-width: 62vw; } }
